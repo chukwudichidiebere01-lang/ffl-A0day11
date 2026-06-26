@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Fast French Lab · Jour 11 · Au Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Nunito:wght@400;500;600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F4FAF6;--bg2:#FFFFFF;--bg3:#EBF5EE;--bg4:#D6EDE0;
+  --g1:#1A4A2E;--g2:#2D7A4F;--g3:#4DAA72;--g4:#A8DFC0;
+  --gnb:rgba(45,122,79,.12);--gnb2:rgba(45,122,79,.06);
+  --gl:#8A6A10;--glb:rgba(138,106,16,.12);--glb2:rgba(138,106,16,.06);
+  --rd:#B33A2A;--rdb:rgba(179,58,42,.1);
+  --pu:#5B2C8A;--pub:rgba(91,44,138,.1);
+  --bl:#1A5276;--blb:rgba(26,82,118,.1);
+  --txt:#091A0F;--txt2:#1A3424;--mut:#4A6B54;
+  --bdr:rgba(45,122,79,.22);--bdr2:rgba(45,122,79,.14);
+  --sh:0 4px 22px rgba(26,74,46,.1);--sh2:0 2px 10px rgba(0,0,0,.05);
+  --r:16px;--rsm:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;font-size:16px;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif}
+
+/* WELCOME */
+#wModal{position:fixed;inset:0;z-index:3000;background:linear-gradient(135deg,#EBF5EE,#D6EDE0 60%,#F4FAF6);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+.wCard{background:var(--bg2);border-radius:22px;padding:28px 22px 24px;max-width:410px;width:100%;box-shadow:0 24px 60px rgba(26,74,46,.18),0 2px 8px rgba(0,0,0,.05);border:1.5px solid var(--bdr2)}
+.wBadge{display:inline-flex;align-items:center;gap:4px;background:var(--gnb);color:var(--g2);border:1px solid rgba(45,122,79,.28);border-radius:50px;padding:3px 12px;font-size:.61rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;font-family:'Nunito',sans-serif;margin-bottom:9px}
+.wLogo{font-family:'Cormorant Garamond',serif;font-weight:800;font-size:1.15rem;letter-spacing:1.5px;text-align:center;color:var(--txt)}.wLogo em{color:var(--g2);font-style:normal}
+.wSub{font-size:.77rem;color:var(--mut);text-align:center;margin-bottom:17px;line-height:1.65}
+.wFg{margin-bottom:12px}.wFg label{display:block;font-size:.69rem;font-weight:700;margin-bottom:4px;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px}
+.wFg input{width:100%;padding:11px 13px;background:var(--bg3);border:1.5px solid var(--bdr2);border-radius:10px;font-size:.9rem;outline:none;color:var(--txt);font-family:'Nunito',sans-serif;transition:border-color .2s}
+.wFg input:focus{border-color:var(--g2)}.wFg input.werr{border-color:var(--rd)}
+.wErr{font-size:.69rem;color:var(--rd);margin-top:3px;display:none;font-weight:700}
+.moodRow{display:flex;gap:6px;justify-content:center;margin:6px 0 3px}
+.moodBtn{font-size:1.4rem;padding:7px;border:2px solid var(--bdr2);border-radius:9px;background:var(--bg3);cursor:pointer;transition:all .18s;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.moodBtn.sel{border-color:var(--g2);background:var(--gnb);transform:scale(1.1)}
+.wBtn{width:100%;padding:14px;background:linear-gradient(135deg,var(--g2),#1A4A2E);color:#fff;border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;margin-top:9px;transition:opacity .2s;box-shadow:0 5px 22px rgba(45,122,79,.35)}
+.wBtn:hover{opacity:.88}
+
+/* HEADER */
+.hdr{background:rgba(244,250,246,.95);border-bottom:1px solid var(--bdr2);padding:10px 15px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;backdrop-filter:blur(14px)}
+.logo{font-family:'Cormorant Garamond',serif;font-weight:800;font-size:.9rem;letter-spacing:1.5px;color:var(--txt)}.logo em{color:var(--g2);font-style:normal}
+.dayPill{background:linear-gradient(135deg,var(--g2),#1A4A2E);color:#fff;border-radius:50px;padding:4px 14px;font-size:.7rem;font-weight:800;font-family:'Nunito',sans-serif}
+
+/* PROGRESS */
+.progWrap{padding:6px 14px 5px;background:rgba(244,250,246,.95);border-bottom:1px solid var(--bdr2)}
+.progSegs{display:flex;gap:3px}.pSeg{flex:1;height:4px;border-radius:99px;background:var(--bdr2);transition:background .4s}
+.pSeg.done{background:var(--g2)}.pSeg.active{background:var(--g3)}
+.progLbl{display:flex;justify-content:space-between;font-size:.51rem;color:var(--mut);margin-top:3px;font-family:'Nunito',sans-serif}
+
+/* LAYOUT */
+.wrap{max-width:700px;margin:0 auto;padding:14px 12px 130px}
+.dots{display:flex;gap:5px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:50%;background:var(--bg3);color:var(--mut);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;cursor:pointer;transition:all .22s;border:2px solid var(--bdr2)}
+.dot.active{background:var(--g2);color:#fff;border-color:var(--g2)}.dot.done{background:var(--gnb);color:var(--g2);border-color:var(--g2)}
+.sec{display:none}.sec.show{display:block;animation:sUp .32s ease}
+@keyframes sUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--bg2);border-radius:var(--r);padding:18px;margin-bottom:14px;border:1px solid var(--bdr2);box-shadow:var(--sh)}
+.cardHdr{display:flex;align-items:center;gap:11px;padding-bottom:13px;border-bottom:1px solid var(--bdr2);margin-bottom:15px}
+.cardIco{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;background:var(--gnb);border:1px solid var(--bdr2)}
+.cardTitle{font-size:.96rem;font-weight:700;color:var(--txt);font-family:'Cormorant Garamond',serif;font-style:italic}.cardSub{font-size:.69rem;color:var(--mut);margin-top:2px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:50px;padding:3px 11px;font-size:.61rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:11px;font-family:'Nunito',sans-serif}
+.bGn{background:var(--gnb);color:var(--g2);border:1px solid rgba(45,122,79,.28)}
+.bGl{background:var(--glb);color:var(--gl);border:1px solid rgba(138,106,16,.28)}
+.bPu{background:var(--pub);color:var(--pu);border:1px solid rgba(91,44,138,.25)}
+.bBl{background:var(--blb);color:var(--bl);border:1px solid rgba(26,82,118,.25)}
+.bRd{background:var(--rdb);color:var(--rd);border:1px solid rgba(179,58,42,.25)}
+
+/* BANNERS */
+.tcf{background:linear-gradient(135deg,#FFFCF0,#FFF8DC);border:1px solid rgba(138,106,16,.28);border-radius:var(--rsm);padding:9px 13px;margin-bottom:13px;font-size:.78rem;color:#5C440A;line-height:1.65;font-weight:600}
+.coach{background:linear-gradient(135deg,#EBF5EE,#E0F0E7);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:14px;margin-bottom:13px;display:flex;gap:11px;align-items:flex-start}
+.coachAv{font-size:1.9rem;flex-shrink:0;margin-top:1px}
+.coachName{font-size:.59rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.coachTxt{font-size:.82rem;color:var(--txt2);line-height:1.65}.coachTxt strong{color:var(--txt)}
+.infoBox{background:var(--bg3);border:1px solid var(--bdr2);border-radius:var(--rsm);padding:9px 12px;margin-bottom:12px;font-size:.8rem;color:var(--mut);line-height:1.6}.infoBox strong{color:var(--txt)}
+
+/* MENU / ANNOUNCEMENT STYLES */
+.menuCard{background:linear-gradient(160deg,#FFFEF8,#F8FFF5);border:2px solid rgba(138,106,16,.3);border-radius:var(--r);padding:20px;margin-bottom:14px;position:relative;box-shadow:0 4px 24px rgba(138,106,16,.1)}
+.menuTitle{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:800;color:var(--g1);text-align:center;margin-bottom:4px;letter-spacing:2px}
+.menuSub{text-align:center;font-size:.7rem;color:var(--gl);font-style:italic;margin-bottom:14px;letter-spacing:1px}
+.menuDivider{height:1.5px;background:linear-gradient(90deg,transparent,var(--gl),transparent);margin:10px 0}
+.menuSec{margin-bottom:12px}
+.menuSecTitle{font-family:'Cormorant Garamond',serif;font-size:.9rem;font-weight:700;color:var(--gl);text-transform:uppercase;letter-spacing:2px;margin-bottom:7px;text-align:center}
+.menuRow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;padding-bottom:4px;border-bottom:1px dotted rgba(138,106,16,.2)}
+.menuItem{font-size:.84rem;color:var(--txt);font-family:'Crimson Pro',serif}.menuItemSub{font-size:.71rem;color:var(--mut);font-style:italic}
+.menuPrice{font-size:.84rem;font-weight:700;color:var(--g1);white-space:nowrap;margin-left:8px}
+.vf{cursor:pointer;color:var(--g2);font-weight:700;border-bottom:1.5px dashed rgba(45,122,79,.4);position:relative}
+.vfT{display:none;position:absolute;bottom:130%;left:50%;transform:translateX(-50%);background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--rsm);padding:9px 12px;min-width:195px;font-size:.75rem;z-index:999;box-shadow:var(--sh);line-height:1.6;font-style:normal;color:var(--txt);white-space:normal}
+.vfT::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--bg2)}
+.vf:hover .vfT,.vf:focus .vfT{display:block}
+.vfEn{font-weight:700;color:var(--g2)}.vfIpa{color:var(--mut);font-size:.68rem}.vfEx{margin-top:3px;font-style:italic;color:var(--mut);font-size:.71rem}
+
+/* RECEIPT / BILL */
+.receiptCard{background:#FFFEF8;border:1.5px dashed rgba(138,106,16,.35);border-radius:var(--r);padding:18px;margin-bottom:13px;font-family:'Crimson Pro',serif}
+.receiptTitle{text-align:center;font-size:1rem;font-weight:700;color:var(--g1);margin-bottom:2px}
+.receiptSub{text-align:center;font-size:.7rem;color:var(--mut);margin-bottom:12px}
+.rRow{display:flex;justify-content:space-between;font-size:.83rem;color:var(--txt);padding:4px 0;border-bottom:1px dotted rgba(45,122,79,.15)}
+.rRow:last-child{border-bottom:none}
+.rTotal{display:flex;justify-content:space-between;font-size:.95rem;font-weight:700;color:var(--g1);padding:9px 0 0;border-top:2px solid rgba(45,122,79,.25);margin-top:6px}
+
+/* SIGN / PACKAGING */
+.signCard{background:var(--g1);color:#fff;border-radius:var(--rsm);padding:12px 15px;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+.signTxt{font-size:.82rem;font-family:'Crimson Pro',serif;line-height:1.55;flex:1}
+.signIco{font-size:1.4rem;flex-shrink:0}
+.packCard{background:linear-gradient(135deg,var(--bg3),#DFF0E5);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:14px;margin-bottom:11px}
+.packTitle{font-size:.68rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+.packRow{display:flex;justify-content:space-between;font-size:.81rem;padding:4px 0;border-bottom:1px solid var(--bdr2);color:var(--txt)}
+.packRow:last-child{border-bottom:none}
+
+/* VOCAB CARDS */
+.vcGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+@media(max-width:420px){.vcGrid{grid-template-columns:repeat(2,1fr)}}
+.vcCard{background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;box-shadow:var(--sh2)}
+.vcCard:hover,.vcCard:active{border-color:var(--g2);background:var(--gnb);transform:translateY(-2px);box-shadow:var(--sh)}
+.vcEmo{font-size:1.7rem;display:block;margin-bottom:4px}.vcFr{font-size:.76rem;font-weight:700;color:var(--g2);line-height:1.3;display:block;margin-bottom:2px}
+.vcEn{font-size:.63rem;color:var(--mut);display:block;transition:filter .25s;filter:blur(4px)}.vcEn.rev{filter:none}
+.vcIpa{font-size:.59rem;color:rgba(45,122,79,.5);display:block;margin-top:1px}
+.vcCard.played{border-color:var(--g3)}
+.revToggle{font-size:.6rem;color:var(--g3);cursor:pointer;display:block;margin-top:3px;font-weight:700}
+
+/* DIALOGUE */
+.dlBox{background:var(--bg3);border:1px solid var(--bdr2);border-radius:var(--rsm);padding:11px;margin-bottom:8px}
+.dlSpk{font-size:.59rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;font-family:'Nunito',sans-serif}
+.dlFr{font-size:.88rem;color:var(--txt);font-family:'Crimson Pro',serif;line-height:1.65;margin-bottom:5px}
+.dlEn{font-size:.73rem;color:var(--mut);filter:blur(4px);transition:filter .25s;cursor:pointer;line-height:1.5}
+.dlEn.show{filter:none}
+.revBtnSm{font-size:.64rem;color:var(--g3);cursor:pointer;font-weight:700;margin-top:3px;display:inline-block}
+
+/* MCQ */
+.mcqW{background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:13px;margin-bottom:11px;box-shadow:var(--sh2)}
+.mcqQ{font-size:.87rem;font-weight:600;color:var(--txt);margin-bottom:9px;line-height:1.5}
+.mcqO{border:1.5px solid var(--bdr2);border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font-size:.83rem;transition:all .18s;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--txt);background:var(--bg3)}
+.mcqO:hover{border-color:var(--g2);background:var(--gnb)}
+.mcqO.co{border-color:var(--g2)!important;background:var(--gnb)!important;color:var(--g2);font-weight:700}
+.mcqO.wo{border-color:var(--rd)!important;background:var(--rdb)!important;color:var(--rd);font-weight:700}
+.mcqO.dis{pointer-events:none}
+.mcqFb{font-size:.76rem;margin-top:6px;padding:8px 11px;border-radius:8px;display:none;font-weight:600;line-height:1.5;color:var(--txt)}.mcqFb.show{display:block}
+
+/* GRAMMAR */
+.gram{background:linear-gradient(135deg,#F3F0FF,#EDE8FF);border:1.5px solid rgba(91,44,138,.18);border-radius:var(--r);padding:16px;margin-bottom:13px}
+.gram h3{color:var(--pu);margin-bottom:8px;font-size:.95rem}
+.gram p{font-size:.82rem;line-height:1.7;color:var(--txt2)}
+.gramR{background:rgba(255,255,255,.75);border-radius:var(--rsm);padding:11px 13px;margin-top:9px;font-size:.82rem;line-height:1.95;color:var(--txt);border-left:3px solid var(--g2)}
+.conjTable{width:100%;border-collapse:collapse;font-size:.82rem;margin:10px 0}
+.conjTable th{background:var(--gnb);color:var(--g2);padding:7px 10px;text-align:left;font-family:'Nunito',sans-serif;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.conjTable td{padding:7px 10px;border-bottom:1px solid var(--bdr2);color:var(--txt)}
+.conjTable tr:last-child td{border-bottom:none}.conjTable tr:hover td{background:var(--gnb2)}
+.pronom{color:var(--g2);font-weight:800;background:var(--gnb);padding:1px 5px;border-radius:4px}
+.verb{color:var(--rd);font-weight:700}
+
+/* INPUTS */
+.txInp{width:100%;background:var(--bg3);border:1.5px solid var(--bdr2);border-radius:var(--rsm);padding:10px 12px;font-size:.88rem;font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s;color:var(--txt);resize:vertical;line-height:1.6}
+.txInp:focus{border-color:var(--g2)}.txInp.ok{border-color:var(--g2)}.txInp.bad{border-color:var(--rd)}.txInp::placeholder{color:var(--mut)}
+.flInp{background:var(--bg3);border:1.5px solid var(--bdr2);border-radius:6px;padding:5px 10px;font-size:.85rem;font-family:'Nunito',sans-serif;outline:none;min-width:90px;min-height:34px;vertical-align:middle;color:var(--txt);transition:border-color .2s}
+.flInp:focus{border-color:var(--g2)}.flInp.ok{border-color:var(--g2);background:var(--gnb2)}.flInp.bad{border-color:var(--rd);background:var(--rdb)}.flInp::placeholder{color:var(--mut)}
+
+/* DICTATION */
+.dictItem{background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:14px;margin-bottom:11px;box-shadow:var(--sh2)}
+.dictLvl{font-size:.59rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;color:var(--g2)}
+.dictInp{width:100%;background:var(--bg);border:1.5px solid var(--bdr2);border-radius:var(--rsm);padding:9px 12px;font-size:.88rem;font-family:'Crimson Pro',serif;outline:none;color:var(--txt);transition:border-color .2s}
+.dictInp:focus{border-color:var(--g2)}.dictInp.ok{border-color:var(--g2);background:var(--gnb2)}.dictInp.bad{border-color:var(--rd)}
+.dictInp::placeholder{color:var(--mut)}
+.dictHints{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0;font-size:.74rem;color:var(--mut)}
+.dictHint{background:var(--bg3);border:1px solid var(--bdr2);border-radius:6px;padding:4px 9px;font-family:'Crimson Pro',serif;color:var(--txt)}
+.dictFb{font-size:.78rem;margin-top:6px;padding:7px 11px;border-radius:8px;display:none;font-weight:600;line-height:1.55;color:var(--txt)}.dictFb.show{display:block}
+.dictReveal{background:var(--glb2);border:1px solid rgba(138,106,16,.2);border-radius:var(--rsm);padding:8px 12px;margin-top:7px;display:none;font-size:.84rem;font-family:'Crimson Pro',serif;color:var(--txt)}.dictReveal.show{display:block}
+
+/* BUTTONS */
+.bGn_{background:linear-gradient(135deg,var(--g2),#1A4A2E);color:#fff;border:none;border-radius:50px;min-height:42px;padding:0 18px;font-size:.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .18s;font-family:'Nunito',sans-serif;box-shadow:0 3px 14px rgba(45,122,79,.28)}
+.bGn_:hover{opacity:.87;transform:translateY(-1px)}
+.bOut{background:transparent;color:var(--g2);border:1.5px solid rgba(45,122,79,.4);border-radius:50px;min-height:40px;padding:0 15px;font-size:.77rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .18s;font-family:'Nunito',sans-serif}
+.bOut:hover{background:var(--gnb)}
+.bGl_{background:linear-gradient(135deg,var(--gl),#5C4008);color:#fff;border:none;border-radius:50px;min-height:40px;padding:0 16px;font-size:.77rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:'Nunito',sans-serif}
+.bRec{background:linear-gradient(135deg,#B33A2A,#8A2718);color:#fff;border:none;border-radius:50px;min-height:42px;padding:0 16px;font-size:.77rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .18s;font-family:'Nunito',sans-serif}
+.bRec.on{animation:rp 1.1s infinite}
+@keyframes rp{0%,100%{box-shadow:0 0 0 0 rgba(179,58,42,.5)}50%{box-shadow:0 0 0 10px rgba(179,58,42,0)}}
+.bStt{background:linear-gradient(135deg,var(--g2),#1A4A2E);color:#fff;border:none;border-radius:50px;min-height:42px;padding:0 16px;font-size:.77rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:'Nunito',sans-serif}
+.bStt.on{animation:sttP 1s infinite;background:linear-gradient(135deg,#B33A2A,#8A2718)}
+@keyframes sttP{0%,100%{box-shadow:0 0 0 0 rgba(179,58,42,.5)}50%{box-shadow:0 0 0 10px rgba(179,58,42,0)}}
+.bPb{background:linear-gradient(135deg,var(--g2),#1A4A2E);color:#fff;border:none;border-radius:50px;min-height:40px;padding:0 14px;font-size:.77rem;font-weight:700;cursor:pointer;display:none;align-items:center;gap:5px;font-family:'Nunito',sans-serif}
+.bPb.show{display:inline-flex}
+.redoB{background:var(--bg3);color:var(--mut);border:1px solid var(--bdr2);border-radius:50px;padding:7px 14px;font-size:.71rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .18s}
+.redoB:hover{border-color:var(--g2);color:var(--g2)}
+.audRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.navBar{display:flex;justify-content:space-between;margin-top:20px;gap:10px}
+.bNxt{background:linear-gradient(135deg,var(--g2),#1A4A2E);color:#fff;border:none;border-radius:50px;min-height:50px;padding:0 28px;font-size:.9rem;font-weight:800;cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif;box-shadow:0 5px 22px rgba(45,122,79,.3)}
+.bNxt:hover{transform:translateY(-2px)}
+.bPrv{background:var(--bg2);color:var(--txt2);border:1.5px solid var(--bdr2);border-radius:50px;min-height:48px;padding:0 20px;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .18s;font-family:'Nunito',sans-serif}
+.bPrv:hover{border-color:var(--g2);color:var(--g2)}
+
+/* SCORES */
+.scoreBox{background:var(--gnb);border:1.5px solid var(--g2);border-radius:var(--rsm);padding:13px;text-align:center;display:none;margin-top:10px}
+.scoreBox.show{display:block}.scoreN{font-size:1.9rem;font-weight:900;color:var(--g2);font-family:'Cormorant Garamond',serif}
+.gate{background:rgba(179,58,42,.06);border:1.5px solid var(--rd);border-radius:var(--r);padding:13px;text-align:center;display:none;margin-top:10px}
+.gate.show{display:block}.gate p{color:var(--rd);font-weight:600;margin-bottom:9px;font-size:.83rem;line-height:1.5}
+
+/* COACHFB */
+.coachFb{background:linear-gradient(135deg,#EBF5EE,#E0F0E7);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:14px;margin-top:12px;display:none}
+.coachFb.show{display:block}.cfbLbl{font-size:.59rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.cfbTxt{font-size:.83rem;color:var(--txt2);line-height:1.7}.cfbLoad{text-align:center;color:var(--mut);font-size:.82rem;padding:8px}
+
+/* STARTERS */
+.starterChips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.starterC{background:var(--gnb);border:1px solid rgba(45,122,79,.25);border-radius:50px;padding:5px 11px;font-size:.73rem;cursor:pointer;color:var(--g2);font-weight:600;transition:all .18s;font-family:'Crimson Pro',serif}
+.starterC:hover{background:var(--g2);color:#fff}
+
+/* TIMER */
+#tdDisp{font-size:2.3rem;font-weight:900;color:var(--g2);font-family:'Cormorant Garamond',serif;text-align:center;margin:8px 0}
+#tdDisp.urgent{color:var(--rd);animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.wcD{font-size:.69rem;color:var(--mut);text-align:right;margin-top:4px}
+
+/* SSBOX */
+.ssBox{background:linear-gradient(135deg,#FFFCF0,#FFF8DC);border:2px solid rgba(138,106,16,.3);border-radius:var(--r);padding:16px;margin-top:13px;text-align:center;display:none}
+.ssBox.show{display:block}
+.ssTtl{font-size:.59rem;font-weight:800;color:var(--gl);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
+.ssW{font-size:.84rem;color:var(--txt);line-height:1.9;font-family:'Crimson Pro',serif;text-align:left;margin-bottom:10px;min-height:36px}
+.ssRem{font-size:.7rem;color:var(--gl);font-weight:600;background:var(--glb);padding:8px 12px;border-radius:var(--rsm)}
+
+/* CONFETTI */
+.cfB{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none}
+.cf{position:absolute;width:7px;height:7px;border-radius:2px;animation:fall 2.2s ease forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(-10px) rotate(0deg)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
+
+/* COMPLETION */
+#compSc{display:none;padding:2rem 1rem 6rem;max-width:480px;margin:0 auto;text-align:center}
+#compSc.show{display:block;animation:sUp .4s ease}
+.stGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:1rem 0}
+.stCard{background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:13px;text-align:center;box-shadow:var(--sh2)}
+.stV{font-size:1.4rem;font-weight:900;color:var(--g2);font-family:'Cormorant Garamond',serif}.stL{font-size:.69rem;color:var(--mut);margin-top:2px}
+
+/* TOAST + FLOAT */
+#toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:600;background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:50px;padding:8px 18px;font-size:.75rem;font-weight:700;color:var(--txt);box-shadow:var(--sh);display:none;white-space:nowrap;max-width:90vw;text-align:center}
+.cfloat{position:fixed;bottom:13px;right:13px;z-index:500;display:flex;flex-direction:column;align-items:flex-end}
+.cbubble{background:var(--bg2);border-radius:14px;border:1.5px solid var(--bdr2);padding:10px 13px;max-width:215px;margin-bottom:8px;box-shadow:var(--sh);font-size:.76rem;color:var(--txt2);line-height:1.55;display:none}
+.cbubble.show{display:block;animation:sUp .28s ease}
+.cbName{font-size:.58rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.cav{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--g2),#1A4A2E);border:3px solid var(--bg2);display:flex;align-items:center;justify-content:center;font-size:1.35rem;cursor:pointer;animation:flt 3s ease-in-out infinite;box-shadow:0 4px 18px rgba(45,122,79,.35)}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#dictFab{position:fixed;bottom:72px;right:13px;z-index:400;width:44px;height:44px;border-radius:50%;background:var(--bg2);color:var(--g2);border:1.5px solid var(--bdr2);font-size:1.05rem;cursor:pointer;box-shadow:var(--sh);display:none;align-items:center;justify-content:center;transition:all .18s}
+#dictFab:hover{border-color:var(--g2);transform:scale(1.08)}
+#dictP{position:fixed;bottom:0;left:0;right:0;z-index:600;background:var(--bg2);border-radius:22px 22px 0 0;padding:17px 15px 28px;box-shadow:0 -8px 36px rgba(45,122,79,.12);transform:translateY(100%);transition:transform .3s;max-height:72vh;overflow-y:auto;border-top:1.5px solid var(--bdr2)}
+#dictP.open{transform:translateY(0)}
+.dpH{width:34px;height:3px;background:var(--bdr2);border-radius:99px;margin:0 auto 13px}
+.dpRow{display:flex;gap:7px;margin:10px 0}
+#dpW{flex:1;padding:9px 12px;background:var(--bg3);border:1.5px solid var(--bdr2);border-radius:50px;font-size:.86rem;outline:none;color:var(--txt);font-family:'Nunito',sans-serif}
+#dpW:focus{border-color:var(--g2)}
+#dpGo{background:linear-gradient(135deg,var(--g2),#1A4A2E);color:#fff;border:none;border-radius:50px;padding:9px 16px;font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer}
+#dpLks{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.dpLk{background:var(--gnb);color:var(--g2);padding:7px 13px;border-radius:50px;font-size:.77rem;font-weight:700;border:1px solid var(--bdr2);cursor:pointer;transition:all .18s}
+.dpLk:hover{background:var(--g2);color:#fff}
+#dpX{position:absolute;top:13px;right:13px;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--mut)}
+</style></head><body>
+<div class="cfB" id="cfB"></div>
+
+<!-- WELCOME MODAL -->
+<div id="wModal">
+<div class="wCard" style="text-align:center">
+  <div class="wBadge">🍽️ Jour 11 · Au Restaurant</div>
+  <div class="wLogo">FAST <em>FRENCH</em> LAB</div>
+  <p class="wSub" style="margin-top:5px">Vocabulary · Ordering food · ER verbs · Reading menus<br>TEF/TCF Canada · Real-life French survival skills</p>
+  <div style="margin-bottom:13px">
+    <div style="font-size:.6rem;font-weight:700;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">How are you feeling today? · Comment tu te sens ?</div>
+    <div class="moodRow" id="mSRow"><button class="moodBtn" onclick="selMood('s',this,'😩')">😩</button><button class="moodBtn" onclick="selMood('s',this,'😐')">😐</button><button class="moodBtn" onclick="selMood('s',this,'🙂')">🙂</button><button class="moodBtn" onclick="selMood('s',this,'😄')">😄</button><button class="moodBtn" onclick="selMood('s',this,'🔥')">🔥</button></div>
+  </div>
+  <div class="wFg"><label>Your Full Name / Ton prénom et nom</label><input type="text" id="wName" placeholder="Ex: Amara Diallo" autocomplete="name"><p class="wErr" id="wNE">Please enter your name.</p></div>
+  <div class="wFg"><label>Email Address / Adresse email</label><input type="email" id="wEmail" placeholder="Ex: amara@email.com" autocomplete="email"><p class="wErr" id="wEE">Please enter a valid email.</p></div>
+  <button class="wBtn" onclick="startLesson()">🍽️ Start Day 11 · Commencer !</button>
+</div>
+</div>
+<div id="toast"></div>
+<div class="hdr">
+  <div class="logo">FAST <em>FRENCH</em> LAB</div>
+  <div class="dayPill">🍽️ JOUR 11</div>
+</div>
+<div class="progWrap">
+  <div class="progSegs" id="pSegs"></div>
+  <div class="progLbl"><span>Announcements</span><span>Vocabulary</span><span>Dialogue</span><span>Grammar</span><span>Dictation</span><span>Writing</span><span>Quiz</span></div>
+</div>
+
+<div class="wrap">
+<div class="dots" id="dotsW"></div>
+
+<!-- ══════════ SEC 1 — ANNOUNCEMENT STYLE ══════════ -->
+<div class="sec show" id="sec1">
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">📋</div><div><div class="cardTitle">Part 1 — Announcement Style French</div><div class="cardSub">Menus · Bills · Signs · Product packaging · Real-life reading</div></div></div>
+  <div class="tcf">📌 <strong>TEF/TCF Canada tip:</strong> A large portion of the reading section uses exactly these formats — menus, signs, notices, packaging. Learning to read authentic French layouts puts you ahead immediately! · <em>Ces formats apparaissent fréquemment dans l'épreuve de compréhension écrite.</em></div>
+  <div class="coach"><div class="coachAv">👩🏾‍🏫</div><div><div class="coachName">Coach Linda</div><div class="coachTxt">"Welcome to Day 11! Before we learn words in isolation, I want to show you French <strong>as it really looks</strong> — on a restaurant menu, a receipt, a wall sign, and product packaging. Hover over or click on <strong style='color:var(--g2)'>green words</strong> to see their meanings. The English for each dialogue line is hidden — click <strong>🇬🇧 Show English</strong> to reveal it."</div></div></div>
+
+  <!-- RESTAURANT MENU -->
+  <div class="badge bGl">🍽️ Le menu — Bistrot des Saveurs, Paris</div>
+  <div class="menuCard">
+    <div class="menuTitle">Bistrot des Saveurs</div>
+    <div class="menuSub">Cuisine française traditionnelle · 12 Rue de la Paix, Paris</div>
+    <div class="menuDivider"></div>
+    <div class="menuSec">
+      <div class="menuSecTitle">Entrées · Starters</div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Soupe à l'oignon<span class="vfT"><span class="vfEn">French onion soup</span><span class="vfIpa">[sup a lɔɲɔ̃]</span><span class="vfEx">La soupe à l'oignon est une spécialité parisienne.</span></span></span></div><div class="menuItemSub">gratinée au gruyère</div></div><div class="menuPrice">8,50 €</div></div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Salade niçoise<span class="vfT"><span class="vfEn">Niçoise salad (tuna, eggs, olives)</span><span class="vfIpa">[salad niswaz]</span><span class="vfEx">Je prends la salade niçoise, s'il vous plaît.</span></span></span></div><div class="menuItemSub">thon, œufs, tomates, olives</div></div><div class="menuPrice">10,00 €</div></div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Crevettes grillées<span class="vfT"><span class="vfEn">Grilled prawns/shrimp</span><span class="vfIpa">[krəvɛt gʁije]</span><span class="vfEx">Les crevettes grillées sont délicieuses.</span></span></span></div><div class="menuItemSub">ail, citron, persil</div></div><div class="menuPrice">12,00 €</div></div>
+    </div>
+    <div class="menuDivider"></div>
+    <div class="menuSec">
+      <div class="menuSecTitle">Plats principaux · Main courses</div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Saumon poêlé<span class="vfT"><span class="vfEn">Pan-fried salmon</span><span class="vfIpa">[somɔ̃ pwale]</span><span class="vfEx">Le saumon poêlé est servi avec des légumes.</span></span></span></div><div class="menuItemSub">légumes de saison, beurre citronné</div></div><div class="menuPrice">18,50 €</div></div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Poulet rôti<span class="vfT"><span class="vfEn">Roast chicken</span><span class="vfIpa">[pulɛ ʁoti]</span><span class="vfEx">Le poulet rôti est le plat préféré des Français.</span></span></span></div><div class="menuItemSub">pommes de terre, sauce au jus</div></div><div class="menuPrice">15,00 €</div></div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Assiette végétarienne<span class="vfT"><span class="vfEn">Vegetarian plate</span><span class="vfIpa">[asjɛt veʒetaʁjɛn]</span><span class="vfEx">L'assiette végétarienne est sans viande ni poisson.</span></span></span></div><div class="menuItemSub">courgettes, carottes, épinards, quinoa</div></div><div class="menuPrice">13,50 €</div></div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Bœuf grillé<span class="vfT"><span class="vfEn">Grilled beef</span><span class="vfIpa">[bœf gʁije]</span><span class="vfEx">Je voudrais le bœuf grillé, bien cuit s'il vous plaît.</span></span></span></div><div class="menuItemSub">frites maison, salade verte</div></div><div class="menuPrice">21,00 €</div></div>
+    </div>
+    <div class="menuDivider"></div>
+    <div class="menuSec">
+      <div class="menuSecTitle">Desserts</div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Crème brûlée<span class="vfT"><span class="vfEn">French burnt cream dessert</span><span class="vfIpa">[kʁɛm bʁyle]</span><span class="vfEx">La crème brûlée est mon dessert préféré.</span></span></span></div></div><div class="menuPrice">7,00 €</div></div>
+      <div class="menuRow"><div><div class="menuItem"><span class="vf">Mousse au chocolat<span class="vfT"><span class="vfEn">Chocolate mousse</span><span class="vfIpa">[mus o ʃɔkɔla]</span></span></span></div></div><div class="menuPrice">6,50 €</div></div>
+    </div>
+    <div class="menuDivider"></div>
+    <div style="font-size:.72rem;color:var(--mut);text-align:center;font-style:italic">⚠️ <span class="vf">Allergènes<span class="vfT"><span class="vfEn">Allergens</span><span class="vfEx">Signalez vos allergies au serveur.</span></span></span> disponibles sur demande · <span class="vf">Service compris<span class="vfT"><span class="vfEn">Service charge included</span><span class="vfIpa">[sɛʁvis kɔ̃pʁi]</span></span></span></div>
+  </div>
+  <div class="infoBox">💬 <strong>Menu activity:</strong> Hover over any <span style="color:var(--g2);font-weight:700">green word</span> to see its meaning and hear it pronounced. Then answer the questions below.</div>
+  <div id="menuQs"></div>
+  <div class="audRow"><button class="bGn_" onclick="checkMenuQs()">✅ Check Answers</button><button class="redoB" onclick="resetMenuQs()">🔄 Redo</button></div>
+  <div class="scoreBox" id="menuScore"><div class="scoreN" id="menuScoreN">0/4</div><p style="font-size:.77rem;color:var(--g2);margin-top:4px;font-weight:600">Menu Comprehension</p></div>
+</div>
+
+<!-- BILL / RECEIPT -->
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">🧾</div><div><div class="cardTitle">L'addition — The Bill</div><div class="cardSub">Reading a French restaurant bill · Real-life vocab</div></div></div>
+  <div class="badge bGl">🧾 L'addition du Bistrot des Saveurs</div>
+  <div class="receiptCard">
+    <div class="receiptTitle">Bistrot des Saveurs</div>
+    <div class="receiptSub">12 Rue de la Paix · Table 7 · Serveur : Marc</div>
+    <div class="menuDivider" style="margin-bottom:8px"></div>
+    <div class="rRow"><span><span class="vf">Soupe à l'oignon<span class="vfT"><span class="vfEn">French onion soup</span></span></span> × 1</span><span>8,50 €</span></div>
+    <div class="rRow"><span><span class="vf">Saumon poêlé<span class="vfT"><span class="vfEn">Pan-fried salmon</span></span></span> × 2</span><span>37,00 €</span></div>
+    <div class="rRow"><span><span class="vf">Assiette végétarienne<span class="vfT"><span class="vfEn">Vegetarian plate</span></span></span> × 1</span><span>13,50 €</span></div>
+    <div class="rRow"><span><span class="vf">Crème brûlée<span class="vfT"><span class="vfEn">Crème brûlée dessert</span></span></span> × 2</span><span>14,00 €</span></div>
+    <div class="rRow"><span><span class="vf">Eau minérale<span class="vfT"><span class="vfEn">Mineral water</span><span class="vfIpa">[o minɛʁal]</span></span></span></span><span>4,00 €</span></div>
+    <div class="rRow"><span><span class="vf">Service compris (10%)<span class="vfT"><span class="vfEn">Service charge included (10%)</span></span></span></span><span>7,70 €</span></div>
+    <div class="rTotal"><span>TOTAL</span><span>84,70 €</span></div>
+    <div style="font-size:.72rem;color:var(--mut);margin-top:9px;text-align:center"><span class="vf">Pourboire<span class="vfT"><span class="vfEn">Tip / gratuity</span><span class="vfIpa">[puʁbwaʁ]</span><span class="vfEx">Un pourboire est apprécié mais pas obligatoire.</span></span></span> non inclus · <span class="vf">Merci de votre visite !<span class="vfT"><span class="vfEn">Thank you for your visit!</span></span></span></div>
+  </div>
+
+  <!-- RESTAURANT SIGNS -->
+  <div class="badge bGl" style="margin-top:4px">🪧 Signs on the restaurant wall · Les panneaux</div>
+  <div class="signCard"><div class="signIco">📅</div><div class="signTxt"><span class="vf" style="color:#A8DFC0">Réservation requise<span class="vfT" style="top:auto;bottom:auto;position:fixed;left:50%;transform:translateX(-50%);top:40%;z-index:2000"><span class="vfEn">Reservation required</span><span class="vfEx">Vous devez réserver une table à l'avance.</span></span></span> les vendredis et samedis soir · <span class="vf" style="color:#A8DFC0">Ouvert<span class="vfT" style="position:fixed;left:50%;transform:translateX(-50%);top:40%;z-index:2000"><span class="vfEn">Open</span></span></span> du mardi au dimanche</div></div>
+  <div class="signCard"><div class="signIco">🌿</div><div class="signTxt"><span class="vf" style="color:#A8DFC0">Sans gluten<span class="vfT" style="position:fixed;left:50%;transform:translateX(-50%);top:40%;z-index:2000"><span class="vfEn">Gluten-free</span><span class="vfEx">Des options sans gluten sont disponibles.</span></span></span> disponible · <span class="vf" style="color:#A8DFC0">Végétarien<span class="vfT" style="position:fixed;left:50%;transform:translateX(-50%);top:40%;z-index:2000"><span class="vfEn">Vegetarian</span></span></span> · <span class="vf" style="color:#A8DFC0">Végan<span class="vfT" style="position:fixed;left:50%;transform:translateX(-50%);top:40%;z-index:2000"><span class="vfEn">Vegan</span></span></span></div></div>
+  <div class="signCard"><div class="signIco">📵</div><div class="signTxt"><span class="vf" style="color:#A8DFC0">Interdit<span class="vfT" style="position:fixed;left:50%;transform:translateX(-50%);top:40%;z-index:2000"><span class="vfEn">Forbidden / Not allowed</span></span></span> de fumer · <span class="vf" style="color:#A8DFC0">Animaux non admis<span class="vfT" style="position:fixed;left:50%;transform:translateX(-50%);top:40%;z-index:2000"><span class="vfEn">No animals/pets allowed</span></span></span></div></div>
+
+  <!-- PRODUCT PACKAGING -->
+  <div class="badge bGl" style="margin-top:13px">🥫 Product packaging · L'emballage alimentaire</div>
+  <div class="infoBox">This is the kind of French you see on the back of food packaging — in supermarkets, at the market, or in a restaurant. TEF/TCF reading tasks often include exactly this type of text.</div>
+  <div class="packCard">
+    <div class="packTitle">🥛 Yaourt nature bio · Organic plain yoghurt</div>
+    <div class="packRow"><span class="vf">Conserver au réfrigérateur<span class="vfT"><span class="vfEn">Keep refrigerated / Store in the fridge</span><span class="vfEx">Ce produit doit être conservé au réfrigérateur.</span></span></span><span style="color:var(--g2);font-weight:700">2–4°C</span></div>
+    <div class="packRow"><span class="vf">À consommer avant le<span class="vfT"><span class="vfEn">Best before / Use by...</span><span class="vfEx">À consommer avant le 15 décembre 2024.</span></span></span><span style="color:var(--g2);font-weight:700">15/12/2024</span></div>
+    <div class="packRow"><span class="vf">Sans conservateurs<span class="vfT"><span class="vfEn">No preservatives / Preservative-free</span></span></span><span>✅</span></div>
+    <div class="packRow"><span class="vf">Contient du lait<span class="vfT"><span class="vfEn">Contains milk (allergen warning)</span><span class="vfEx">Allergie ? Ce produit contient du lait.</span></span></span><span>⚠️</span></div>
+    <div class="packRow"><span class="vf">Valeurs nutritionnelles<span class="vfT"><span class="vfEn">Nutritional information</span><span class="vfIpa">[valœʁ nytʁisjɔnɛl]</span></span></span><span style="color:var(--mut)">pour 100g</span></div>
+    <div class="packRow"><span style="padding-left:12px">· <span class="vf">Calories<span class="vfT"><span class="vfEn">Calories / Energy</span></span></span></span><span>65 kcal</span></div>
+    <div class="packRow"><span style="padding-left:12px">· <span class="vf">Protéines<span class="vfT"><span class="vfEn">Proteins</span><span class="vfIpa">[pʁɔtein]</span></span></span></span><span>4,5 g</span></div>
+    <div class="packRow"><span style="padding-left:12px">· <span class="vf">Glucides<span class="vfT"><span class="vfEn">Carbohydrates / Carbs</span></span></span></span><span>7,2 g</span></div>
+    <div class="packRow"><span style="padding-left:12px">· <span class="vf">Lipides<span class="vfT"><span class="vfEn">Fats / Lipids</span></span></span></span><span>1,8 g</span></div>
+    <div class="packRow"><span style="padding-left:12px">· <span class="vf">Vitamine B12<span class="vfT"><span class="vfEn">Vitamin B12 — important for vegans!</span><span class="vfEx">La vitamine B12 est essentielle pour le système nerveux.</span></span></span></span><span>0,5 μg</span></div>
+  </div>
+</div>
+<div class="navBar"><div></div><button class="bNxt" onclick="goSec(2)">Vocabulary →</button></div>
+</div>
+
+<!-- ══════════ SEC 2 — VOCABULARY ══════════ -->
+<div class="sec" id="sec2">
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">🍤</div><div><div class="cardTitle">Part 2 — Food Vocabulary & Dietary Expressions</div><div class="cardSub">Seafood · Vegetables · Cooking methods · Allergies · Diet phrases</div></div></div>
+  <div class="tcf">📌 <strong>TEF/TCF Canada:</strong> Food vocabulary appears across all skills — speaking (order food, state preferences), reading (menus, labels), listening (restaurant dialogues). Master this section and you cover multiple exam points at once!</div>
+  <div class="infoBox">🇬🇧 <strong>English reveal is ON</strong> for all vocabulary cards. The English meaning is hidden first — click the card or press <strong>🇬🇧</strong> to reveal. Try to guess before you look!</div>
+
+  <div class="badge bGn">🦐 Les fruits de mer · Seafood</div>
+  <div class="vcGrid" id="seafoodCards"></div>
+  <div class="audRow" style="margin-bottom:13px"><button class="bGn_" onclick="spkAll(SEAFOOD)">🔊 Hear All</button><button class="bRec" id="sfr" onclick="dRec('sfr','sfp')">🎤 Repeat</button><button class="bPb" id="sfp" onclick="pBlob('sfp')">▶️</button></div>
+
+  <div class="badge bGn">🥦 Les légumes · Vegetables</div>
+  <div class="vcGrid" id="vegCards"></div>
+  <div class="audRow" style="margin-bottom:13px"><button class="bGn_" onclick="spkAll(VEGS)">🔊 Hear All</button><button class="bRec" id="vgr" onclick="dRec('vgr','vgp')">🎤 Repeat</button><button class="bPb" id="vgp" onclick="pBlob('vgp')">▶️</button></div>
+
+  <div class="badge bGn">🍳 Méthodes de cuisson · Cooking methods</div>
+  <div class="vcGrid" id="cookCards"></div>
+  <div class="audRow" style="margin-bottom:13px"><button class="bGn_" onclick="spkAll(COOKING)">🔊 Hear All</button><button class="bRec" id="ckr" onclick="dRec('ckr','ckp')">🎤 Repeat</button><button class="bPb" id="ckp" onclick="pBlob('ckp')">▶️</button></div>
+
+  <div class="badge bGn">🥗 Préférences alimentaires · Dietary expressions</div>
+  <div class="coach"><div class="coachAv">👩🏾‍🏫</div><div><div class="coachName">Coach Linda</div><div class="coachTxt">"These are your <strong>survival phrases</strong> for real-life situations — restaurants, markets, doctor's appointments. They also appear in TEF Canada speaking tasks. Listen, repeat, and record yourself saying each one. The English is hidden — reveal it after you've tried to understand the French!"</div></div></div>
+  <div id="dietCards"></div>
+
+  <!-- VOCAB QUIZ -->
+  <div class="badge bGn" style="margin-top:14px">🧩 Vocabulary Quiz — 6 questions</div>
+  <div id="vocabQuiz"></div>
+  <div class="audRow"><button class="bGn_" onclick="checkVocabQuiz()">✅ Check</button><button class="redoB" onclick="resetVocabQuiz()">🔄 Try Again</button></div>
+  <div class="scoreBox" id="vqScore"><div class="scoreN" id="vqScoreN">0/6</div><p style="font-size:.77rem;color:var(--g2);margin-top:4px;font-weight:600">Vocabulary Score</p></div>
+</div>
+<div class="navBar"><button class="bPrv" onclick="goSec(1)">← Back</button><button class="bNxt" onclick="goSec(3)">Dialogue →</button></div>
+</div>
+
+<!-- ══════════ SEC 3 — DIALOGUE COMPREHENSION ══════════ -->
+<div class="sec" id="sec3">
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">💬</div><div><div class="cardTitle">Part 3 — Dialogue at the Restaurant</div><div class="cardSub">Friends ordering · Waiter conversation · Who pays? · Comprehension</div></div></div>
+  <div class="tcf">📌 <strong>TEF/TCF Canada Listening:</strong> Dialogue-style conversations between friends and service staff are a core listening format. Note: who says what, what they order, and how they express preferences.</div>
+  <div class="infoBox">🇬🇧 English is hidden for each line — click <strong>🇬🇧</strong> to reveal. Try to understand the French first! Press 🔊 to hear each dialogue line.</div>
+  <div class="coach"><div class="coachAv">👩🏾‍🏫</div><div><div class="coachName">Coach Linda</div><div class="coachTxt">"Amina and Julien — two of our recurring characters — are having lunch at Bistrot des Saveurs. Listen to how they order, express preferences, handle a dietary restriction, and discuss who pays. <strong>This is exactly how French people speak in restaurants!</strong>"</div></div></div>
+
+  <div style="background:linear-gradient(135deg,#EBF5EE,#E0F0E7);border-radius:var(--r);padding:14px;margin-bottom:13px">
+    <div style="font-size:.62rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">🎭 Scène au restaurant — Amina, Julien & le serveur Marc</div>
+    <div id="dialogueLines"></div>
+    <div class="audRow" style="margin-top:11px">
+      <button class="bGn_" onclick="spkDialogue()">🔊 Listen to full dialogue</button>
+      <button class="bOut" onclick="spkDialogue(.62)">🐢 Slow</button>
+      <button class="bRec" id="dlgR" onclick="dRec('dlgR','dlgP')">🎤 Read aloud</button>
+      <button class="bPb" id="dlgP" onclick="pBlob('dlgP')">▶️</button>
+    </div>
+  </div>
+
+  <div class="badge bGn">📝 Comprehension — 8 questions (in French)</div>
+  <div class="infoBox">📖 Questions are written in French — just like TEF/TCF Canada! English translation underneath in smaller text. Press 🔊 to hear each question.</div>
+  <div id="dlgQs"></div>
+  <div class="audRow"><button class="bGn_" onclick="checkDlgQs()">✅ Submit</button><button class="redoB" onclick="resetDlgQs()">🔄 Redo</button></div>
+  <div class="scoreBox" id="dlgScore"><div class="scoreN" id="dlgScoreN">0/8</div><p style="font-size:.77rem;color:var(--g2);margin-top:4px;font-weight:600">Dialogue Comprehension</p></div>
+  <div class="gate" id="gate3"><p>⛔ Below 65% — Re-read the dialogue and listen again. Focus on what each person orders and says about food preferences!</p><button class="bGn_" onclick="resetDlgQs()">🔄 Try Again</button></div>
+
+  <!-- DIALOGUE SIMULATOR -->
+  <div class="badge bGn" style="margin-top:16px">🎭 Speaking Simulator — Order food in French!</div>
+  <div class="coach"><div class="coachAv">👩🏾‍🏫</div><div><div class="coachName">Coach Linda</div><div class="coachTxt">"Now it's your turn! I will play the waiter and ask you questions at the restaurant. Speak your answers in French using 🎤, or type them below. Use vocabulary from the menu and vocabulary section!"</div></div></div>
+  <div style="background:linear-gradient(135deg,#EBF5EE,#E0F0E7);border:2px solid var(--bdr);border-radius:var(--r);padding:18px;position:relative">
+    <div style="font-size:.59rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px" id="simQNum">Question 1 / 10</div>
+    <div style="position:absolute;top:14px;right:14px;font-size:.67rem;color:var(--mut)" id="simPct">0%</div>
+    <div style="font-size:1rem;font-weight:700;color:var(--txt);font-family:'Cormorant Garamond',serif;line-height:1.55;margin-bottom:12px" id="simQTxt">Loading...</div>
+    <div class="audRow" style="margin-bottom:9px">
+      <button class="bGn_" id="simAudBtn" onclick="spkSimQ()">🔊 Hear question</button>
+      <button class="bOut" onclick="document.getElementById('simHint').classList.toggle('show')">💡 Hint</button>
+      <button class="bOut" onclick="document.getElementById('simModel').classList.toggle('show')">👁 Model</button>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--rsm);padding:10px 13px;margin-top:0;display:none;font-size:.82rem;line-height:1.65;color:var(--txt2)" id="simHint"></div>
+    <div style="background:var(--glb);border:1px solid rgba(138,106,16,.25);border-radius:var(--rsm);padding:10px 13px;margin-top:8px;display:none;font-size:.84rem;font-family:'Crimson Pro',serif;color:var(--txt);line-height:1.7" id="simModel"></div>
+    <div style="background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--rsm);padding:10px;margin-top:9px;display:none;font-size:.82rem;color:var(--txt2);line-height:1.6;font-style:italic;min-height:40px" id="sttBox"><div style="font-size:.58rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">🗣️ What you said:</div><div id="sttLive">—</div></div>
+    <div class="audRow" style="margin-top:9px;flex-wrap:wrap">
+      <button class="bStt" id="simSttBtn" onclick="toggleSTT()">🎤 Speak</button>
+      <button class="bPb show" id="simPb2" onclick="pBlob('simPb2')">▶️</button>
+      <button class="redoB" onclick="resetSimQ()">🔄 Retry</button>
+    </div>
+    <div style="font-size:.71rem;color:var(--mut);text-align:center;margin-top:7px">— or type below —</div>
+    <textarea style="width:100%;background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--rsm);padding:10px 12px;font-size:.88rem;font-family:'Nunito',sans-serif;outline:none;color:var(--txt);resize:none;min-height:55px;line-height:1.6;margin-top:6px;transition:border-color .2s" id="simAns" placeholder="Write your answer in French..."></textarea>
+    <div class="audRow" style="margin-top:8px"><button class="bGn_" style="flex:1;justify-content:center" onclick="submitSimAnswer()">✅ Submit Answer</button></div>
+    <div style="background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--rsm);padding:11px 13px;margin-top:10px;display:none;font-size:.82rem;line-height:1.65;color:var(--txt2)" id="simFb"></div>
+    <div class="coachFb" id="simCoach"><div class="cfbLbl">👩🏾‍🏫 Feedback — Coach Linda</div><div class="cfbTxt" id="simCoachTxt"></div></div>
+    <div style="display:flex;gap:7px;margin-top:12px"><button class="bPrv" style="min-height:40px;font-size:.77rem" onclick="simPrev()">← Previous</button><button class="bNxt" style="min-height:40px;font-size:.79rem;flex:1" onclick="simNext()">Next question →</button></div>
+  </div>
+</div>
+<div class="navBar"><button class="bPrv" onclick="goSec(2)">← Back</button><button class="bNxt" onclick="goSec(4)">Grammar →</button></div>
+</div>
+
+<!-- ══════════ SEC 4 — GRAMMAR: ER VERBS ══════════ -->
+<div class="sec" id="sec4">
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">📐</div><div><div class="cardTitle">Part 4 — Grammar Lab: ER Verbs</div><div class="cardSub">The -ER verb pattern · ~70% of French verbs · Conjugation practice</div></div></div>
+  <div class="tcf">📌 <strong>TEF Canada Grammar:</strong> Approximately 70% of French verbs are -ER verbs. They all follow the same conjugation pattern. Master this pattern and you can conjugate hundreds of new verbs on your own! · <em>Environ 70% des verbes français sont en -ER.</em></div>
+  <div class="gram">
+    <h3>Les verbes en -ER · The -ER verb pattern</h3>
+    <p>French verbs fall into three groups based on their infinitive ending: <strong>-ER, -IR, -RE</strong>. Today we focus on the biggest group — <strong>-ER verbs</strong> — because they all follow the <strong>same pattern</strong>. Learn it once, conjugate any -ER verb!</p>
+    <div class="gramR">
+      <strong style="color:var(--g2)">The -ER verb pattern (present tense):</strong><br>
+      Remove <strong>-ER</strong> from the infinitive → add the endings:<br><br>
+      <span class="pronom">je</span> → <span class="verb">-e</span> &nbsp;&nbsp; <span class="pronom">nous</span> → <span class="verb">-ons</span><br>
+      <span class="pronom">tu</span> → <span class="verb">-es</span> &nbsp;&nbsp; <span class="pronom">vous</span> → <span class="verb">-ez</span><br>
+      <span class="pronom">il/elle</span> → <span class="verb">-e</span> &nbsp;&nbsp; <span class="pronom">ils/elles</span> → <span class="verb">-ent</span><br><br>
+      💡 <strong style="color:var(--gl)">Note: -ons after NOUS (also for: manger → nous mang<strong style="color:var(--g2)">eons</strong> — spelling change to keep soft G sound)</strong><br><br>
+      📌 You have already been using -ER verbs! <em>parler, habiter, aimer, manger, préparer...</em>
+    </div>
+  </div>
+
+  <!-- 3 VERBS FULL CONJUGATION -->
+  <div class="badge bPu">🔄 Three verbs — full conjugation</div>
+  <div id="conjTables"></div>
+  <div class="audRow" style="margin-bottom:14px">
+    <button class="bGn_" onclick="spk('Commander: je commande, tu commandes, il commande, nous commandons, vous commandez, ils commandent.',this)">🔊 commander</button>
+    <button class="bGn_" onclick="spk('Manger: je mange, tu manges, il mange, nous mangeons, vous mangez, ils mangent.',this)">🔊 manger</button>
+    <button class="bGn_" onclick="spk('Préférer: je préfère, tu préfères, il préfère, nous préférons, vous préférez, ils préfèrent.',this)">🔊 préférer</button>
+    <button class="bRec" id="cjR" onclick="dRec('cjR','cjP')">🎤 Repeat</button>
+    <button class="bPb" id="cjP" onclick="pBlob('cjP')">▶️</button>
+  </div>
+
+  <!-- EX 1 — Fill the verb -->
+  <div class="badge bPu">🎯 Exercise 1 — Fill in the correct -ER verb form</div>
+  <div id="erEx1"></div>
+  <div class="audRow"><button class="bGn_" onclick="checkErEx1()">✅ Check</button><button class="redoB" onclick="resetErEx1()">🔄 Redo</button></div>
+  <div id="erEx1Fb" style="display:none;margin-top:8px;padding:10px;border-radius:10px;font-size:.82rem;font-weight:700;line-height:1.7"></div>
+
+  <!-- EX 2 — Conjugate new verb -->
+  <div class="badge bPu" style="margin-top:13px">🎯 Exercise 2 — Conjugate a brand new verb!</div>
+  <div class="infoBox"><strong>Challenge:</strong> You've never seen the verb <em>goûter</em> (to taste) before. Using the -ER pattern you just learned, fill in ALL the forms. You can do this!</div>
+  <div id="erEx2"></div>
+  <div class="audRow"><button class="bGn_" onclick="checkErEx2()">✅ Check</button><button class="redoB" onclick="resetErEx2()">🔄 Redo</button></div>
+  <div id="erEx2Fb" style="display:none;margin-top:8px;padding:10px;border-radius:10px;font-size:.82rem;font-weight:700;line-height:1.7"></div>
+
+  <!-- EX 3 — Sentence building -->
+  <div class="badge bPu" style="margin-top:13px">🎯 Exercise 3 — Write your own -ER verb sentences</div>
+  <div class="infoBox">Write 3 sentences using -ER verbs from today's lesson (commander, manger, préférer, goûter, apporter, préparer, choisir is -IR so avoid it). Use vocabulary from the menu!</div>
+  <div id="erEx3"></div>
+  <div class="audRow"><button class="bGn_" onclick="checkErEx3()">✅ Get feedback</button></div>
+  <div class="coachFb" id="erCoach"><div class="cfbLbl">👩🏾‍🏫 Coach Linda — Grammar Feedback</div><div class="cfbTxt" id="erCoachTxt"></div></div>
+</div>
+<div class="navBar"><button class="bPrv" onclick="goSec(3)">← Back</button><button class="bNxt" onclick="goSec(5)">Dictation →</button></div>
+</div>
+
+<!-- ══════════ SEC 5 — DICTATION (TYPE NOT CLICK) ══════════ -->
+<div class="sec" id="sec5">
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">🎧</div><div><div class="cardTitle">Part 5 — Dictation Lab</div><div class="cardSub">Listen · Type what you hear · Comprehension check · 5 levels</div></div></div>
+  <div class="tcf">📌 <strong>TEF Canada Listening:</strong> You will see options but you <strong>MUST TYPE</strong> your answer — do not just select. This trains both listening accuracy and spelling simultaneously.</div>
+  <div class="coach"><div class="coachAv">👩🏾‍🏫</div><div><div class="coachName">Coach Linda</div><div class="coachTxt">"Press 🔊 to hear the audio. <strong>Type what you hear</strong> — with all accents. You will see hint options for levels 4 and 5 — but you must <strong>type</strong> your answer, not just read the options. This is exactly how TEF Canada tests listening comprehension!"</div></div></div>
+  <div class="badge bGn">Level 1 — Single food words</div><div id="dict1"></div>
+  <div class="badge bGn" style="margin-top:12px">Level 2 — Short food phrases</div><div id="dict2"></div>
+  <div class="badge bGn" style="margin-top:12px">Level 3 — Full sentences (restaurant context)</div><div id="dict3"></div>
+  <div class="badge bGn" style="margin-top:12px">Level 4 — Comprehension: What does it mean? Type the answer</div><div id="dict4"></div>
+  <div class="badge bGn" style="margin-top:12px">Level 5 — Dialogue extract: Type what you heard</div><div id="dict5"></div>
+</div>
+<div class="navBar"><button class="bPrv" onclick="goSec(4)">← Back</button><button class="bNxt" onclick="goSec(6)">Writing →</button></div>
+</div>
+
+<!-- ══════════ SEC 6 — TIMED WRITING + FREE EXPRESSION ══════════ -->
+<div class="sec" id="sec6">
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">⏱️</div><div><div class="cardTitle">Part 6A — Timed Copy Challenge</div><div class="cardSub">3 minutes · Accuracy · Accents · Restaurant context</div></div></div>
+  <div class="tcf">📌 <strong>TEF Canada Writing:</strong> Every missing accent is a deduction. This timed challenge trains your writing speed AND accuracy simultaneously.</div>
+  <div style="background:linear-gradient(135deg,#FFFCF5,#FFF8EE);border:1.5px solid rgba(138,106,16,.25);border-radius:var(--r);padding:16px;margin-bottom:13px">
+    <div style="font-size:.6rem;font-weight:800;color:var(--gl);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px">📋 Text to copy — read it first, then copy below:</div>
+    <div style="font-size:.87rem;color:var(--txt);line-height:2.15;font-family:'Crimson Pro',serif" id="copyPara">Au restaurant, je commande toujours la même chose. Je préfère le saumon grillé avec des légumes de saison. Je ne mange pas de viande rouge parce que je surveille mon alimentation. Je suis végétarien deux jours par semaine. Quand le serveur apporte l'addition, nous la partageons entre amis — c'est plus facile comme ça !</div>
+    <div class="audRow"><button class="bGn_" onclick="spk(document.getElementById('copyPara').textContent,this)">🔊 Listen first</button><button class="bOut" onclick="spk(document.getElementById('copyPara').textContent,this,.62)">🐢 Slow</button></div>
+  </div>
+  <div id="tdDisp">3:00</div>
+  <button class="bGn_" id="tcStartBtn" style="display:flex;margin:0 auto 11px;justify-content:center" onclick="startCopyTimer()">▶ Start Timer</button>
+  <textarea class="txInp" id="copyTA" rows="5" placeholder="Copy the text here exactly — every accent counts!" disabled oninput="updateCopyWC()"></textarea>
+  <div class="wcD" id="copyWC">0 words</div>
+  <div class="audRow" style="margin-top:8px">
+    <button class="bGn_" id="checkCopyBtn" onclick="checkCopyTask()" style="display:none">✅ Check my copy</button>
+    <button class="bGn_" id="readCopyBtn" onclick="spk(document.getElementById('copyTA').value,this)" style="display:none">🔊 Hear my copy</button>
+    <button class="bRec" id="copRec" onclick="dRec('copRec','copPb')" style="display:none">🎤 Record</button>
+    <button class="bPb" id="copPb" onclick="pBlob('copPb')" style="display:none">▶️</button>
+  </div>
+  <div id="copyFb" style="display:none;margin-top:9px;padding:12px;border-radius:10px;font-size:.82rem;font-weight:700;line-height:1.7"></div>
+</div>
+
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">✍️</div><div><div class="cardTitle">Part 6B — Free Expression: My Food Life</div><div class="cardSub">7+ sentences · Your preferences · Allergies · Diet · TEF writing practice</div></div></div>
+  <div class="tcf">📌 <strong>TEF/TCF Canada Writing:</strong> Write about your food preferences — exactly the type of task in the production écrite section. Use all vocabulary from today: food items, dietary expressions, -ER verbs, negation!</div>
+  <div class="coach"><div class="coachAv">👩🏾‍🏫</div><div><div class="coachName">Coach Linda</div><div class="coachTxt">"Write at least <strong>7 sentences in French</strong> about your food habits. Talk about what you like, what you avoid, any allergies, dietary choices, your favourite restaurant, what you usually order. Use today's vocabulary! Click the sentence starters below to help."</div></div></div>
+  <div class="badge bGn">💬 Sentence starters — click to insert</div>
+  <div class="starterChips" id="starterChips"></div>
+  <textarea class="txInp" id="freeTA" rows="8" placeholder="Write in French — at least 7 sentences about your food preferences, allergies, diet, and favourite dishes. Example: Je suis allergique aux noix. Je ne mange pas de porc. Je préfère le poisson grillé..." style="margin-bottom:9px" oninput="updateFreeWC()"></textarea>
+  <div class="wcD" id="freeWC">0 words</div>
+  <div class="audRow" style="margin-top:8px">
+    <button class="bGn_" onclick="checkFreeWriting()">✅ Get Coach Linda's Feedback</button>
+    <button class="bOut" onclick="spk(document.getElementById('freeTA').value,this)">🔊 Hear it</button>
+    <button class="bRec" id="freeRec" onclick="dRec('freeRec','freePb')">🎤 Record</button>
+    <button class="bPb" id="freePb" onclick="pBlob('freePb')">▶️</button>
+    <button class="redoB" onclick="document.getElementById('freeTA').value='';document.getElementById('freeWC').textContent='0 words';document.getElementById('freeCoach').classList.remove('show')">🔄 Clear</button>
+  </div>
+  <div class="coachFb" id="freeCoach"><div class="cfbLbl">👩🏾‍🏫 Grammar & Vocabulary Correction — Coach Linda</div><div class="cfbTxt" id="freeCoachTxt"></div></div>
+  <div class="ssBox" id="freeSS"><div class="ssTtl">📸 Fast French Lab · Jour 11 · Ma vie alimentaire</div><div class="ssW" id="freeSSW"></div><div class="ssRem">📸 Take a screenshot! Send to WhatsApp for full correction from Coach Linda.</div></div>
+</div>
+<div class="navBar"><button class="bPrv" onclick="goSec(5)">← Back</button><button class="bNxt" onclick="goSec(7)">Quiz →</button></div>
+</div>
+
+<!-- ══════════ SEC 7 — QUIZ + REFLECTION ══════════ -->
+<div class="sec" id="sec7">
+<div class="card">
+  <div class="cardHdr"><div class="cardIco">🏆</div><div><div class="cardTitle">Part 7 — Final Quiz + Open Questions + Reflection</div><div class="cardSub">10 questions · Free answers · Complete Day 11</div></div></div>
+  <div class="badge bGn">🏆 Final Quiz — 10 questions</div>
+  <div id="finalQuiz"></div>
+  <div class="scoreBox" id="quizSc"><div class="scoreN" id="quizScN">0/10</div><p style="font-size:.77rem;color:var(--g2);margin-top:4px;font-weight:600" id="quizScLbl">Final Score</p></div>
+  <div class="gate" id="gate7"><p>⛔ Below 70% — Review vocabulary and grammar sections, then try again!</p><button class="bGn_" onclick="resetQuiz()">🔄 Try Again</button></div>
+
+  <!-- OPEN-ENDED QUESTIONS -->
+  <div class="badge bGn" style="margin-top:18px">💬 Open Questions — Answer in your own words</div>
+  <div class="infoBox"><strong>These are TEF Canada-style open questions.</strong> Answer each one in French using today's vocabulary. There is no single correct answer — Coach Linda will check your grammar and vocabulary use.</div>
+  <div id="openQs"></div>
+
+  <!-- REFLECTION (OPTIONAL) -->
+  <div class="badge bGn" style="margin-top:16px">📝 Reflection (optional)</div>
+  <div class="infoBox">How are you feeling? What did you learn? Take a moment to reflect. · <em>Qu'est-ce que tu as appris aujourd'hui ?</em></div>
+  <div id="reflQs"></div>
+  <div style="background:linear-gradient(135deg,#EBF5EE,#E0F0E7);border:1px solid var(--bdr2);border-radius:var(--r);padding:13px;margin-top:13px">
+    <div style="font-size:.6rem;font-weight:800;color:var(--g2);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px">How are you feeling NOW? · Comment tu te sens maintenant ?</div>
+    <div class="moodRow" id="mERow" style="justify-content:flex-start;gap:7px;flex-wrap:wrap"><button class="moodBtn" onclick="selMood('e',this,'😩')">😩</button><button class="moodBtn" onclick="selMood('e',this,'😐')">😐</button><button class="moodBtn" onclick="selMood('e',this,'🙂')">🙂</button><button class="moodBtn" onclick="selMood('e',this,'😄')">😄</button><button class="moodBtn" onclick="selMood('e',this,'🔥')">🔥</button></div>
+  </div>
+  <button class="bNxt" style="width:100%;justify-content:center;margin-top:15px;display:flex" onclick="completeLesson()">🎉 Complete Day 11!</button>
+</div>
+<div class="navBar"><button class="bPrv" onclick="goSec(6)">← Back</button></div>
+</div>
+
+<!-- COMPLETION -->
+<div id="compSc">
+  <div style="font-size:3.5rem;margin-bottom:.8rem">🍽️</div>
+  <h1 style="font-family:'Cormorant Garamond',serif;font-size:1.75rem;color:var(--g2);margin-bottom:.3rem">Bravo — Bon appétit !</h1>
+  <p style="color:var(--mut);font-size:.84rem;margin-bottom:.4rem">Day 11 complete · Au Restaurant · You can now order food in French!</p>
+  <div style="background:var(--gnb);border:1px solid var(--bdr2);border-radius:var(--rsm);padding:9px 13px;font-size:.8rem;color:var(--g2);font-weight:600;margin:10px 0">🎊 You can now read a French menu, order food, express dietary preferences, and use -ER verbs!</div>
+  <div class="stGrid">
+    <div class="stCard"><div style="font-size:1.2rem;margin-bottom:3px">✍️</div><div class="stV" id="stWords">0</div><div class="stL">Words written</div></div>
+    <div class="stCard"><div style="font-size:1.2rem;margin-bottom:3px">🏆</div><div class="stV" id="stQuiz">—%</div><div class="stL">Quiz score</div></div>
+    <div class="stCard"><div style="font-size:1.2rem;margin-bottom:3px">🎤</div><div class="stV" id="stSpk">0</div><div class="stL">Speaking sessions</div></div>
+    <div class="stCard"><div style="font-size:1.2rem;margin-bottom:3px">📖</div><div class="stV" id="stComp">—%</div><div class="stL">Comprehension</div></div>
+  </div>
+  <div style="background:var(--gnb);border-radius:var(--rsm);padding:9px 13px;font-size:.79rem;color:var(--g2);font-weight:600;margin:9px 0">Mood: <span id="stMs">—</span> → <span id="stMe">—</span></div>
+  <div id="saveCon" style="background:var(--gnb);border:1px solid var(--g2);border-radius:var(--rsm);padding:9px;font-size:.77rem;color:var(--g2);font-weight:700;margin:9px 0;display:none">✅ Progress saved to Fast French Lab!</div>
+  <p style="font-size:.76rem;color:var(--mut);margin:9px 0">📸 Screenshot and send to the WhatsApp group!</p>
+  <div style="background:linear-gradient(135deg,#EBF5EE,#E0F0E7);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:14px;margin-top:13px;font-size:.82rem;color:var(--txt2);line-height:1.75">
+    <span style="color:var(--g2);font-weight:700">👩🏾‍🏫 Coach Linda:</span> "Day 11 — Au Restaurant — completed! You can now read a real French menu, order food, express your dietary needs and allergies, handle the bill, and use -ER verbs confidently. Next time you're at a French restaurant — real or in your TEF exam — you are READY. À la prochaine !"
+  </div>
+</div>
+</div>
+
+<div class="cfloat"><div class="cbubble" id="cb"><div class="cbName">Coach Linda</div><span id="cbTxt"></span></div><div class="cav" onclick="toggleCoach()">👩🏾‍🏫</div></div>
+<button id="dictFab" onclick="openDict()" title="French Dictionary">📖</button>
+<div id="dictP">
+  <button id="dpX" onclick="closeDict()">×</button>
+  <div class="dpH"></div>
+  <h3 style="font-size:.88rem;font-weight:700;margin-bottom:3px;color:var(--txt)">📖 French Dictionary</h3>
+  <p style="font-size:.69rem;color:var(--mut);margin-bottom:9px">Look up any word — opens in a popup so you stay in the lesson.</p>
+  <div class="dpRow"><input type="text" id="dpW" placeholder="Type a French word..." autocomplete="off"><button id="dpGo" onclick="dpLookup()">Look up →</button></div>
+  <div id="dpLks"></div>
+</div>
+
+<script>
+const AT_TOKEN='patUosqmnatcmyQ9b.122d09bdf7cce0da1444baf44f88eb6ddb41aa27312a1ec65ca5cd700c51a2e9';
+const AT_BASE='appYOYauNLO2qcSaT';
+const AT_L='Lesson Submissions';const AT_S='Speaking Progress';const AT_R='Reflection Journal';
+const AM='claude-sonnet-4-6';
+
+let sN='',sE='',mS='',mE='';
+let curSec=1,blobs={},mRecs={},cTmr=null,spkN=0;
+let copySecs=180,copyStarted=false,copyTmr=null;
+let simIdx=0,simAnswers=[],sttRecog=null,sttActive=false;
+let menuDone={},vqDone={},dlgDone={},quizDone={};
+let dlgSc=0;
+
+// VOICE
+let frVoice=null;
+function loadFrVoice(){return new Promise(res=>{const try_=(n)=>{const vs=window.speechSynthesis.getVoices();const v=vs.find(v=>v.lang==='fr-FR'&&/thomas|nicolas/i.test(v.name))||vs.find(v=>v.lang==='fr-FR'&&/virginie|google/i.test(v.name))||vs.find(v=>v.lang==='fr-FR')||vs.find(v=>v.lang.startsWith('fr'));if(v||n<=0){res(v||null);}else{setTimeout(()=>try_(n-1),300);}};window.speechSynthesis.onvoiceschanged=()=>try_(0);try_(10);});}
+window.addEventListener('load',()=>{loadFrVoice().then(v=>frVoice=v);});
+function spk(t,btn,rate){if(!t||!t.trim())return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(frVoice)u.voice=frVoice;u.lang='fr-FR';u.rate=rate||0.82;u.pitch=0.95;if(btn&&btn.textContent){const o=btn.textContent;btn.textContent='⏸...';u.onend=()=>btn.textContent=o;}window.speechSynthesis.speak(u);}
+function spkAll(arr){spk(arr.map(a=>a.fr+'. '+a.ex).join(' '),null);}
+
+// RECORDING
+async function dRec(rId,pbId){const btn=document.getElementById(rId);if(!btn)return;if(mRecs[rId]&&mRecs[rId].state==='recording'){mRecs[rId].stop();return;}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});let ch=[];const mr=new MediaRecorder(st);mRecs[rId]=mr;mr.ondataavailable=e=>{if(e.data.size>0)ch.push(e.data);};mr.onstop=()=>{blobs[pbId]=new Blob(ch,{type:'audio/webm'});st.getTracks().forEach(t=>t.stop());btn.classList.remove('on');btn.textContent='🎤';const pb=document.getElementById(pbId);if(pb)pb.classList.add('show');spkN++;showCoach('✅ Recorded! Press ▶️ to compare with the model.',3500);};mr.start();btn.classList.add('on');btn.textContent='⏹ Stop';showCoach('🎤 Recording... speak clearly!',0);}catch(e){showCoach('⚠️ Microphone not available.',3000);}}
+function pBlob(id){if(!blobs[id])return;new Audio(URL.createObjectURL(blobs[id])).play();}
+
+// STT
+function toggleSTT(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){showCoach('⚠️ Speech recognition unavailable. Use Chrome/Edge on desktop and type below.',5000);return;}const btn=document.getElementById('simSttBtn');if(sttActive){sttRecog&&sttRecog.stop();sttActive=false;btn.textContent='🎤 Speak';btn.classList.remove('on');return;}sttRecog=new SR();sttRecog.lang='fr-FR';sttRecog.continuous=false;sttRecog.interimResults=true;sttActive=true;btn.textContent='⏹ Stop';btn.classList.add('on');document.getElementById('sttBox').style.display='block';sttRecog.onresult=(e)=>{const t=Array.from(e.results).map(r=>r[0].transcript).join('');document.getElementById('sttLive').textContent=t;document.getElementById('simAns').value=t;};sttRecog.onend=()=>{sttActive=false;btn.textContent='🎤 Speak';btn.classList.remove('on');spkN++;};sttRecog.onerror=()=>{sttActive=false;btn.textContent='🎤 Speak';btn.classList.remove('on');};sttRecog.start();}
+function resetSimQ(){document.getElementById('simAns').value='';document.getElementById('sttLive').textContent='—';document.getElementById('sttBox').style.display='none';document.getElementById('simFb').style.display='none';document.getElementById('simCoach').classList.remove('show');document.getElementById('simHint').style.display='none';document.getElementById('simModel').style.display='none';}
+
+// DATA
+const SEAFOOD=[
+  {fr:"les crevettes",en:"prawns / shrimp",ipa:"[kʁəvɛt]",emo:"🦐",ex:"Je commande des crevettes grillées."},
+  {fr:"le saumon",en:"salmon",ipa:"[somɔ̃]",emo:"🐟",ex:"Le saumon poêlé est délicieux."},
+  {fr:"les moules",en:"mussels",ipa:"[mul]",emo:"🦪",ex:"Les moules marinières sont une spécialité."},
+  {fr:"le thon",en:"tuna",ipa:"[tɔ̃]",emo:"🐠",ex:"Je préfère le thon en conserve."},
+  {fr:"le homard",en:"lobster",ipa:"[ɔmaʁ]",emo:"🦞",ex:"Le homard est très cher au restaurant."},
+  {fr:"les fruits de mer",en:"seafood (general)",ipa:"[fʁɥi də mɛʁ]",emo:"🦀",ex:"Je suis allergique aux fruits de mer."}
+];
+const VEGS=[
+  {fr:"les courgettes",en:"courgettes / zucchini",ipa:"[kuʁʒɛt]",emo:"🥒",ex:"Les courgettes grillées sont légères."},
+  {fr:"les carottes",en:"carrots",ipa:"[kaʁɔt]",emo:"🥕",ex:"Je mange des carottes râpées."},
+  {fr:"les épinards",en:"spinach",ipa:"[epinar]",emo:"🥬",ex:"Les épinards sont riches en fer."},
+  {fr:"les poivrons",en:"bell peppers",ipa:"[pwavʁɔ̃]",emo:"🫑",ex:"J'aime les poivrons rouges."},
+  {fr:"les champignons",en:"mushrooms",ipa:"[ʃɑ̃piɲɔ̃]",emo:"🍄",ex:"Les champignons poêlés sont savoureux."},
+  {fr:"les légumes de saison",en:"seasonal vegetables",ipa:"[legym də sɛzɔ̃]",emo:"🌿",ex:"Je prends les légumes de saison."}
+];
+const COOKING=[
+  {fr:"grillé(e)",en:"grilled",ipa:"[gʁije]",emo:"🔥",ex:"Je préfère le poisson grillé."},
+  {fr:"rôti(e)",en:"roasted",ipa:"[ʁoti]",emo:"🍗",ex:"Le poulet rôti est savoureux."},
+  {fr:"poêlé(e)",en:"pan-fried",ipa:"[pwale]",emo:"🍳",ex:"Le saumon poêlé est mon plat préféré."},
+  {fr:"frit(e)",en:"fried / deep-fried",ipa:"[fʁi]",emo:"🍟",ex:"Je ne mange pas souvent les frites."},
+  {fr:"cuit(e) à la vapeur",en:"steamed",ipa:"[kɥi a la vapœʁ]",emo:"♨️",ex:"Les légumes à la vapeur sont sains."},
+  {fr:"cru(e)",en:"raw",ipa:"[kʁy]",emo:"🥗",ex:"Je mange les carottes crues."}
+];
+const DIET_EXPRS=[
+  {fr:"Je suis végétarien(ne).",en:"I am vegetarian.",ex:"Je suis végétarienne — je ne mange pas de viande."},
+  {fr:"Je suis allergique aux noix.",en:"I am allergic to nuts.",ex:"Je suis allergique aux noix et aux arachides."},
+  {fr:"Je suis allergique au lait.",en:"I am allergic to milk.",ex:"Je suis intolérant(e) au lactose."},
+  {fr:"Je suis allergique aux fruits de mer.",en:"I am allergic to seafood.",ex:"Je suis allergique aux fruits de mer — pas de crevettes !"},
+  {fr:"Je surveille mon poids.",en:"I am watching my weight.",ex:"Je surveille mon poids — je préfère les plats légers."},
+  {fr:"Je suis au régime.",en:"I am on a diet.",ex:"Je suis au régime — pas de dessert pour moi !"},
+  {fr:"Je ne mange pas de viande rouge.",en:"I don't eat red meat.",ex:"Je ne mange pas de viande rouge pour des raisons de santé."},
+  {fr:"Je ne prends pas trop de sel.",en:"I don't take too much salt.",ex:"Je ne prends pas trop de sel — j'ai la tension."},
+  {fr:"Je fais attention à ma ligne.",en:"I am watching my figure / diet.",ex:"Je fais attention à ma ligne — je mange équilibré."},
+  {fr:"Je préfère les plats sans gluten.",en:"I prefer gluten-free dishes.",ex:"Je préfère les plats sans gluten, s'il vous plaît."}
+];
+const DIALOGUE=[
+  {spk:"Le serveur (Marc)",fr:"Bonjour ! Bienvenue au Bistrot des Saveurs. Vous avez une réservation ?",en:"Good morning! Welcome to Bistrot des Saveurs. Do you have a reservation?"},
+  {spk:"Julien",fr:"Oui, j'ai réservé une table pour deux au nom de Moreau.",en:"Yes, I booked a table for two under the name Moreau."},
+  {spk:"Marc",fr:"Très bien, monsieur. Voici votre table. Je vous apporte la carte.",en:"Very good, sir. Here is your table. I'll bring you the menu."},
+  {spk:"Amina",fr:"Merci. Oh, tu as vu les prix, Julien ? C'est un peu cher, non ?",en:"Thank you. Oh, have you seen the prices, Julien? It's a bit expensive, no?"},
+  {spk:"Julien",fr:"Ça va, c'est une occasion spéciale ! Qu'est-ce que tu vas prendre ?",en:"It's fine, it's a special occasion! What are you going to have?"},
+  {spk:"Amina",fr:"Je ne sais pas encore... je suis végétarienne, donc je vais prendre l'assiette végétarienne. Et toi ?",en:"I'm not sure yet... I'm vegetarian, so I'll have the vegetarian plate. And you?"},
+  {spk:"Julien",fr:"Moi, je prends le bœuf grillé. Et comme entrée, les crevettes grillées — elles ont l'air délicieuses !",en:"I'll have the grilled beef. And as a starter, the grilled prawns — they look delicious!"},
+  {spk:"Marc",fr:"Vous êtes prêts à commander ?",en:"Are you ready to order?"},
+  {spk:"Amina",fr:"Oui. Pour moi, l'assiette végétarienne. Mais attention — je suis allergique aux noix. Est-ce qu'il y en a dans ce plat ?",en:"Yes. For me, the vegetarian plate. But careful — I'm allergic to nuts. Are there any in this dish?"},
+  {spk:"Marc",fr:"Non, madame, pas de noix. Je vais confirmer avec le chef. Et comme boisson ?",en:"No, madam, no nuts. I'll confirm with the chef. And to drink?"},
+  {spk:"Amina",fr:"Une eau minérale, s'il vous plaît. Je surveille mon alimentation.",en:"Mineral water please. I watch what I eat."},
+  {spk:"Julien",fr:"Pareil pour moi. Alors, qui paie l'addition ?",en:"Same for me. So, who pays the bill?"},
+  {spk:"Amina",fr:"On partage ! Moitié-moitié. C'est plus juste, non ?",en:"We split it! Half and half. That's fairer, isn't it?"},
+  {spk:"Julien",fr:"D'accord. Mais le dessert, c'est pour moi — je t'offre la crème brûlée !",en:"OK. But dessert is on me — I'll treat you to the crème brûlée!"}
+];
+const DLG_TEXT=DIALOGUE.map(d=>d.fr).join(' ');
+
+const DLG_QS=[
+  {fr:"Julien a-t-il réservé une table ?",en:"Has Julien made a reservation?",type:'mcq',opts:["Non, ils arrivent sans réservation","Oui, au nom de Moreau","Oui, au nom d'Amina","Il ne sait pas"],ans:1,fb:"✅ Oui, Julien a réservé une table pour deux au nom de Moreau."},
+  {fr:"Pourquoi Amina trouve-t-elle le restaurant cher ?",en:"Why does Amina find the restaurant expensive?",type:'mcq',opts:["Parce qu'elle n'a pas d'argent","Parce que les prix lui semblent élevés","Parce que Julien ne veut pas payer","Parce qu'il n'y a pas de menu végétarien"],ans:1,fb:"✅ Amina dit 'c'est un peu cher, non ?' — she thinks the prices are a bit high."},
+  {fr:"Qu'est-ce qu'Amina commande comme plat ?",en:"What does Amina order as her main course?",type:'mcq',opts:["Le saumon grillé","Le poulet rôti","L'assiette végétarienne","Le bœuf grillé"],ans:2,fb:"✅ Amina est végétarienne — elle prend l'assiette végétarienne."},
+  {fr:"De quelle allergie Amina souffre-t-elle ?",en:"What allergy does Amina have?",type:'mcq',opts:["Allergie au lait","Allergie aux fruits de mer","Allergie aux noix","Allergie au gluten"],ans:2,fb:"✅ Amina dit : 'je suis allergique aux noix'."},
+  {fr:"Comme boisson, qu'est-ce qu'Amina commande ?",en:"What does Amina order to drink?",type:'mcq',opts:["Un verre de vin","Un café","Un jus d'orange","Une eau minérale"],ans:3,fb:"✅ Amina commande une eau minérale. Elle dit 'je surveille mon alimentation'."},
+  {fr:"Comment Amina et Julien vont-ils payer l'addition ?",en:"How will Amina and Julien pay the bill?",type:'mcq',opts:["Julien paie tout","Amina paie tout","Ils partagent moitié-moitié","Le serveur offre le repas"],ans:2,fb:"✅ Amina dit 'on partage — moitié-moitié'."},
+  {fr:"Vrai ou faux ? Julien commande des crevettes comme entrée.",en:"True or false? Julien orders prawns as a starter.",type:'tf',cor:true,fb:"✅ Vrai ! Julien dit 'comme entrée, les crevettes grillées.'"},
+  {fr:"Qui offre le dessert ? Que commande-t-il ?",en:"Who treats for dessert? What does he order?",type:'write',sc:"C'est ___ qui offre... Il commande...",ans:"julien",h:"The person who offered is the one who paid the supplement..."}
+];
+
+const SIM_QS=[
+  {q:"Bonjour ! Vous avez une réservation ?",hint:"Say: Oui, j'ai réservé / Non, je n'ai pas de réservation",model:"Oui, j'ai réservé une table pour deux, s'il vous plaît."},
+  {q:"Vous êtes combien de personnes ?",hint:"Nous sommes + number + personnes",model:"Nous sommes deux personnes."},
+  {q:"Vous avez choisi ? Qu'est-ce que vous prenez comme entrée ?",hint:"Comme entrée, je prends... / Pour commencer...",model:"Comme entrée, je prends la salade niçoise, s'il vous plaît."},
+  {q:"Et comme plat principal ?",hint:"Comme plat, je voudrais... / Je prends...",model:"Comme plat principal, je voudrais le saumon poêlé."},
+  {q:"Est-ce que vous avez des allergies alimentaires ?",hint:"Je suis allergique à... / Je ne mange pas de...",model:"Oui, je suis allergique aux fruits de mer. Et je ne mange pas de porc."},
+  {q:"Vous préférez le poisson grillé ou à la vapeur ?",hint:"Je préfère... parce que...",model:"Je préfère le poisson grillé parce que c'est plus savoureux."},
+  {q:"Est-ce que vous surveillez votre alimentation ?",hint:"Oui, je surveille... / Je suis au régime... / Je fais attention à...",model:"Oui, je surveille mon alimentation. Je ne prends pas trop de sel et j'évite les plats frits."},
+  {q:"Comme dessert, qu'est-ce que vous choisissez ?",hint:"Comme dessert, je prends... / Pas de dessert, merci...",model:"Comme dessert, je prends la crème brûlée. C'est mon dessert préféré !"},
+  {q:"Vous désirez autre chose ?",hint:"Non merci, c'est tout / Oui, je voudrais aussi...",model:"Non merci, c'est tout. C'était délicieux !"},
+  {q:"L'addition, s'il vous plaît !",hint:"Say you'd like the bill: Je voudrais l'addition / Vous pouvez nous apporter l'addition ?",model:"Vous pouvez nous apporter l'addition, s'il vous plaît ? Nous partageons."}
+];
+
+const DICT_DATA=[
+  {lv:"Level 1 — Words",items:[{tx:"les crevettes",h:"seafood: prawns/shrimp"},{tx:"végétarien",h:"adjective: vegetarian"},{tx:"l'addition",h:"noun: the bill/check"},{tx:"grillé",h:"adjective: grilled"}]},
+  {lv:"Level 2 — Phrases",items:[{tx:"Je suis allergique aux noix.",h:"I am allergic to nuts."},{tx:"Je surveille mon poids.",h:"I am watching my weight."},{tx:"L'addition, s'il vous plaît !",h:"The bill, please!"}]},
+  {lv:"Level 3 — Sentences",items:[{tx:"Je ne mange pas de viande rouge parce que je surveille mon alimentation.",h:"I don't eat red meat because I watch what I eat."},{tx:"Le saumon poêlé est servi avec des légumes de saison.",h:"The pan-fried salmon is served with seasonal vegetables."}]},
+  {lv:"Level 4 — Meaning comprehension (type the meaning in French or English)",comp:true,items:[
+    {tx:"À consommer avant le 30 novembre.",hint:["Best before Nov 30","Use by date: November","À manger avant"],h:"Best before November 30th — use by date on packaging."},
+    {tx:"Service compris.",hint:["tip included","service included","pourboire inclus"],h:"Service (tip) is included in the bill — you don't need to add extra."},
+    {tx:"Sans conservateurs.",hint:["no preservatives","sans additifs","naturally preserved"],h:"No preservatives / preservative-free — a common label on natural food products."}
+  ]},
+  {lv:"Level 5 — Dialogue extract",items:[{tx:"Vous êtes prêts à commander ?",h:"Are you ready to order?"},{tx:"On partage moitié-moitié.",h:"We split it half and half."}]}
+];
+
+const CONJ_VERBS=[
+  {inf:"commander",en:"to order",forms:["commande","commandes","commande","commandons","commandez","commandent"],note:""},
+  {inf:"manger",en:"to eat",forms:["mange","manges","mange","mangeons","mangez","mangent"],note:"⚠️ nous mang<strong>eons</strong> — extra 'e' to keep the soft G sound"},
+  {inf:"préférer",en:"to prefer",forms:["préfère","préfères","préfère","préférons","préférez","préfèrent"],note:"⚠️ accent changes: é→è in je/tu/il/ils forms"}
+];
+const PRNS=["je","tu","il/elle","nous","vous","ils/elles"];
+
+const ER_EX1=[
+  {s:"Julien ___ (commander) le bœuf grillé.",ans:"commande",v:"commander"},
+  {s:"Nous ___ (manger) dans un restaurant français.",ans:"mangeons",v:"manger"},
+  {s:"Amina ___ (préférer) les plats végétariens.",ans:"préfère",v:"préférer"},
+  {s:"Vous ___ (commander) quoi comme dessert ?",ans:"commandez",v:"commander"},
+  {s:"Les clients ___ (manger) avec appétit.",ans:"mangent",v:"manger"}
+];
+
+const FREE_STARTERS=[
+  "Je suis allergique...",
+  "Je ne mange pas de...",
+  "Je préfère...",
+  "Je surveille mon poids, donc...",
+  "Au restaurant, je commande toujours...",
+  "Mon plat préféré est...",
+  "Je suis végétarien(ne) / végétalien(ne)...",
+  "Je fais attention à ma ligne, par exemple...",
+  "Je ne prends pas trop de sel parce que...",
+  "Quand je vais au restaurant avec des amis...",
+  "La cuisine française, c'est...",
+  "Je goûte souvent..."
+];
+
+const FINAL_QS=[
+  {q:"'Je suis allergique aux noix' means:",opts:["I like nuts","I am allergic to nuts","I don't have nuts","I eat nuts only"],ans:1},
+  {q:"Which is the correct -ER verb form? 'We order'",opts:["Nous commander","Nous commande","Nous commandons","Nous commandez"],ans:2},
+  {q:"'À consommer avant le...' on packaging means:",opts:["Ingredients","Best before / Use by date","Nutrition facts","Serving suggestion"],ans:1},
+  {q:"'Je surveille mon poids' means:",opts:["I lost weight","I am watching my weight","I gained weight","I weigh myself"],ans:1},
+  {q:"Which cooking method is 'grillé' ?",opts:["steamed","raw","grilled","pan-fried"],ans:2},
+  {q:"'L'addition s'il vous plaît' means:",opts:["The starter please","The menu please","The bill please","The dessert please"],ans:2},
+  {q:"'Les crevettes' are:",opts:["mussels","tuna","prawns/shrimp","lobster"],ans:2},
+  {q:"Which -ER verb form is CORRECT for 'elle mange'?",opts:["elle mangeons","elle manger","elle manges","elle mange"],ans:3},
+  {q:"'Service compris' on a bill means:",opts:["Self-service","Service tip included","Table service only","Quick service"],ans:1},
+  {q:"'Assiette végétarienne' is:",opts:["A meat dish","A fish dish","A vegetarian plate","A dessert plate"],ans:2}
+];
+
+const OPEN_QS=[
+  {q:"1. Décris ce que tu aimes manger au restaurant. Utilise au moins 3 mots de vocabulaire d'aujourd'hui.",en:"Describe what you like to eat at a restaurant. Use at least 3 vocabulary words from today.",ph:"Au restaurant, j'aime commander... Je préfère..."},
+  {q:"2. Tu as des restrictions alimentaires ? Dis-le en français.",en:"Do you have any dietary restrictions? Express them in French.",ph:"Je suis allergique à... / Je ne mange pas de... / Je surveille..."},
+  {q:"3. Comment tu gères l'addition avec des amis ?",en:"How do you handle the bill with friends?",ph:"Avec mes amis, on... / Je préfère payer... / Nous partageons..."}
+];
+
+// MOOD
+function selMood(w,btn,e){const id=w==='s'?'mSRow':'mERow';document.getElementById(id).querySelectorAll('.moodBtn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');if(w==='s')mS=e;else mE=e;}
+
+// START
+function startLesson(){const n=document.getElementById('wName').value.trim();const e=document.getElementById('wEmail').value.trim();let ok=true;if(!n){document.getElementById('wName').classList.add('werr');document.getElementById('wNE').style.display='block';ok=false;}else{document.getElementById('wName').classList.remove('werr');document.getElementById('wNE').style.display='none';}if(!e||!e.includes('@')){document.getElementById('wEmail').classList.add('werr');document.getElementById('wEE').style.display='block';ok=false;}else{document.getElementById('wEmail').classList.remove('werr');document.getElementById('wEE').style.display='none';}if(!ok)return;sN=n;sE=e;document.getElementById('wModal').style.display='none';document.getElementById('dictFab').style.display='flex';buildUI();showCoach('Bienvenue, '+sN.split(' ')[0]+'! 🍽️ Jour 11 — today you master French at the restaurant. Let\'s eat... I mean, learn!',9000);}
+
+// NAV
+function goSec(n){document.getElementById('sec'+curSec).classList.remove('show');curSec=n;const s=document.getElementById('sec'+n);if(s)s.classList.add('show');window.scrollTo({top:0,behavior:'smooth'});updDots();updProg();const msgs={1:"📋 Look at the menu! Hover green words to see meanings. Find all the key food terms!",2:"🍤 Food vocabulary time! English is hidden — try to guess before revealing!",3:"💬 Dialogue at the restaurant. Listen, then answer comprehension questions in French!",4:"📐 Grammar lab! The -ER verb pattern unlocks 70% of French verbs. Master it today!",5:"🎧 Dictation — type what you hear. Options are hints only — you must type your answer!",6:"⏱️ Timed writing and free expression. Use ALL today's vocabulary!",7:"🏆 Final stretch! Quiz + open questions + reflection. You've got this!"};if(msgs[n])showCoach(msgs[n],6000);}
+function buildDots(){document.getElementById('dotsW').innerHTML=[1,2,3,4,5,6,7].map(i=>`<div class="dot${i===1?' active':''}" id="dot${i}" onclick="goSec(${i})">${i}</div>`).join('');}
+function updDots(){for(let i=1;i<=7;i++){const d=document.getElementById('dot'+i);if(d)d.className='dot'+(i<curSec?' done':i===curSec?' active':'');}}
+function buildPS(){document.getElementById('pSegs').innerHTML=[1,2,3,4,5,6,7].map(i=>`<div class="pSeg" id="ps${i}"></div>`).join('');}
+function updProg(){for(let i=1;i<=7;i++){const s=document.getElementById('ps'+i);if(s)s.className='pSeg'+(i<curSec?' done':i===curSec?' active':'');}}
+
+// VOCAB CARDS (English hidden by default, reveal on click)
+function vcCard(v,i,pfx){return `<div class="vcCard" id="${pfx}${i}" onclick="spk('${v.fr}. ${v.ex}',null);this.classList.add('played')"><span class="vcEmo">${v.emo}</span><span class="vcFr">${v.fr}</span><span class="vcEn" id="${pfx}en${i}">${v.en}</span><span class="vcIpa">${v.ipa||''}</span><span class="revToggle" onclick="event.stopPropagation();revEn('${pfx}en${i}',this)">🇬🇧 Show English</span><div class="audRow" style="justify-content:center;margin-top:4px;gap:3px"><button class="bGn_" style="min-height:27px;padding:0 7px;font-size:.6rem" onclick="event.stopPropagation();spk('${v.fr}. ${v.ex}',this)">🔊</button><button class="bRec" style="min-height:27px;padding:0 7px;font-size:.6rem" id="${pfx}r${i}" onclick="event.stopPropagation();dRec('${pfx}r${i}','${pfx}p${i}')">🎤</button><button class="bPb" style="min-height:27px;padding:0 7px;font-size:.6rem" id="${pfx}p${i}" onclick="event.stopPropagation();pBlob('${pfx}p${i}')">▶️</button></div></div>`;}
+function revEn(id,btn){const el=document.getElementById(id);el.classList.toggle('rev');btn.textContent=el.classList.contains('rev')?'🇫🇷 Hide English':'🇬🇧 Show English';}
+function renderSeafood(){document.getElementById('seafoodCards').innerHTML=SEAFOOD.map((v,i)=>vcCard(v,i,'sf')).join('');}
+function renderVeg(){document.getElementById('vegCards').innerHTML=VEGS.map((v,i)=>vcCard(v,i,'vg')).join('');}
+function renderCook(){document.getElementById('cookCards').innerHTML=COOKING.map((v,i)=>vcCard(v,i,'ck')).join('');}
+function renderDiet(){document.getElementById('dietCards').innerHTML=DIET_EXPRS.map((v,i)=>`<div style="background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--rsm);padding:11px;margin-bottom:8px;box-shadow:var(--sh2)"><div style="font-size:.87rem;color:var(--txt);font-family:'Crimson Pro',serif;margin-bottom:4px">${v.fr}</div><div style="font-size:.69rem;color:var(--g3);cursor:pointer;margin-bottom:3px;font-weight:700" onclick="const e=this.nextElementSibling;e.style.display=e.style.display==='block'?'none':'block';this.textContent=e.style.display==='block'?'🇫🇷 Hide English':'🇬🇧 Show English'">🇬🇧 Show English</div><div style="display:none;font-size:.79rem;color:var(--mut);font-style:italic;margin-bottom:7px;background:var(--gnb2);padding:5px 8px;border-radius:6px">${v.en} · <em>${v.ex}</em></div><div class="audRow" style="gap:4px"><button class="bGn_" style="min-height:30px;font-size:.7rem" onclick="spk('${v.fr}. ${v.ex}',this)">🔊 Listen</button><button class="bOut" style="min-height:30px;font-size:.7rem" onclick="spk('${v.fr}. ${v.ex}',this,.62)">🐢 Slow</button><button class="bRec" style="min-height:30px;font-size:.7rem" id="dt${i}r" onclick="dRec('dt${i}r','dt${i}p')">🎤 Repeat</button><button class="bPb" style="min-height:30px;font-size:.7rem" id="dt${i}p" onclick="pBlob('dt${i}p')">▶️</button></div></div>`).join('');}
+
+// VOCAB QUIZ
+function renderVocabQuiz(){const qs=[{q:"Which word means 'grilled'?",opts:["poêlé","rôti","grillé","frit"],ans:2},{q:"'Je suis au régime' means:",opts:["I am a chef","I am on a diet","I love desserts","I pay the bill"],ans:1},{q:"What are 'les épinards'?",opts:["carrots","mushrooms","courgettes","spinach"],ans:3},{q:"'L'addition' in a restaurant is:",opts:["the menu","the starter","the bill","the dessert"],ans:2},{q:"Which is NOT a cooking method?",opts:["grillé","rôti","végétarien","poêlé"],ans:2},{q:"'Je suis allergique au lait' — what should the waiter avoid?",opts:["nut products","meat","dairy products","gluten"],ans:2}];let vqD={};document.getElementById('vocabQuiz').innerHTML=qs.map((q,i)=>`<div class="mcqW"><div style="font-size:.59rem;font-weight:800;color:var(--g2);text-transform:uppercase;margin-bottom:6px">Q${i+1}</div><div class="mcqQ">${q.q}</div>${q.opts.map((o,j)=>`<div class="mcqO" id="vqo${i}_${j}" onclick="selVQ(${i},${j},${q.ans})"><div style="width:20px;height:20px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:.59rem;font-weight:800;flex-shrink:0;color:var(--mut)">${String.fromCharCode(65+j)}</div>${o}</div>`).join('')}<div class="mcqFb" id="vqf${i}"></div></div>`).join('');}
+function selVQ(qi,oi,ans){if(vqDone[qi]!==undefined)return;vqDone[qi]=oi;const ok=oi===ans;document.querySelectorAll(`[id^="vqo${qi}_"]`).forEach((el,j)=>{el.classList.add('dis');if(j===ans)el.classList.add('co');else if(j===oi&&!ok)el.classList.add('wo');});const fb=document.getElementById('vqf'+qi);fb.className='mcqFb show';fb.style.cssText=ok?'background:rgba(45,122,79,.12);color:var(--g2)':'background:var(--rdb);color:var(--rd)';fb.textContent=ok?'✅ Correct!':'💡 Review the vocabulary cards.';if(ok)confetti();}
+function checkVocabQuiz(){const anss=[2,1,3,2,2,2];const tot=Object.keys(vqDone).filter(i=>vqDone[i]===anss[i]).length;document.getElementById('vqScoreN').textContent=tot+'/6';document.getElementById('vqScore').classList.add('show');showCoach(tot>=4?'🎉 Great vocabulary score!':'💡 Review the cards and try again.',4000);if(tot>=5)confetti();}
+function resetVocabQuiz(){vqDone={};renderVocabQuiz();document.getElementById('vqScore').classList.remove('show');}
+
+// MENU QUESTIONS
+function renderMenuQs(){document.getElementById('menuQs').innerHTML=[{q:"How much does the 'Saumon poêlé' (pan-fried salmon) cost?",opts:["15,00 €","18,50 €","13,50 €","21,00 €"],ans:1},{q:"What does 'Service compris' mean on the menu?",opts:["Table service required","Service tip is included","Quick service only","Delivery service"],ans:1},{q:"Amina is vegetarian. Which main course should she order?",opts:["Bœuf grillé","Poulet rôti","Assiette végétarienne","Saumon poêlé"],ans:2},{q:"What allergen information is available?",opts:["Nothing, they hide allergens","Allergen info on request (sur demande)","Only gluten info","Only nut info"],ans:1}].map((q,i)=>`<div class="mcqW"><div style="font-size:.59rem;font-weight:800;color:var(--g2);text-transform:uppercase;margin-bottom:6px">Q${i+1}</div><div class="mcqQ">${q.q}</div>${q.opts.map((o,j)=>`<div class="mcqO" id="mq${i}_${j}" onclick="selMQ(${i},${j},${q.ans})"><div style="width:20px;height:20px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:.59rem;font-weight:800;flex-shrink:0;color:var(--mut)">${String.fromCharCode(65+j)}</div>${o}</div>`).join('')}<div class="mcqFb" id="mqf${i}"></div></div>`).join('');}
+function selMQ(qi,oi,ans){if(menuDone[qi]!==undefined)return;menuDone[qi]=oi;const ok=oi===ans;document.querySelectorAll(`[id^="mq${qi}_"]`).forEach((el,j)=>{el.classList.add('dis');if(j===ans)el.classList.add('co');else if(j===oi&&!ok)el.classList.add('wo');});const fb=document.getElementById('mqf'+qi);fb.className='mcqFb show';fb.style.cssText=ok?'background:rgba(45,122,79,.12);color:var(--g2)':'background:var(--rdb);color:var(--rd)';fb.textContent=ok?'✅ Correct! Well done reading the menu.':'💡 Look at the menu again — the answer is right there!';if(ok)confetti();}
+function checkMenuQs(){const tot=Object.values(menuDone).filter((v,i)=>v===[1,1,2,1][i]).length;document.getElementById('menuScoreN').textContent=tot+'/4';document.getElementById('menuScore').classList.add('show');showCoach(tot>=3?'📋 Excellent menu reading!':'💡 Go back to the menu — hover the green words!',4000);if(tot>=3)confetti();}
+function resetMenuQs(){menuDone={};renderMenuQs();document.getElementById('menuScore').classList.remove('show');}
+
+// DIALOGUE
+function renderDialogue(){document.getElementById('dialogueLines').innerHTML=DIALOGUE.map((d,i)=>`<div class="dlBox"><div class="dlSpk">${d.spk}</div><div class="dlFr">${d.fr}</div><div class="revBtnSm" onclick="const el=this.nextElementSibling;el.classList.toggle('show');this.textContent=el.classList.contains('show')?'🇫🇷 Hide English':'🇬🇧 Show English'">🇬🇧 Show English</div><div class="dlEn">${d.en}</div><div class="audRow" style="gap:3px;margin-top:5px"><button class="bGn_" style="min-height:28px;font-size:.67rem;padding:0 9px" onclick="spk(DIALOGUE[${i}].fr,this)">🔊</button><button class="bRec" style="min-height:28px;font-size:.67rem;padding:0 8px" id="dlr${i}" onclick="dRec('dlr${i}','dlp${i}')">🎤</button><button class="bPb" style="min-height:28px;font-size:.67rem;padding:0 8px" id="dlp${i}" onclick="pBlob('dlp${i}')">▶️</button></div></div>`).join('');}
+function spkDialogue(rate){spk(DIALOGUE.map(d=>d.fr).join(' '),document.getElementById('dlgR'),rate);}
+
+function renderDlgQs(){document.getElementById('dlgQs').innerHTML=DLG_QS.map((q,i)=>{
+const aud=`<button class="bGn_" style="min-height:28px;font-size:.67rem;padding:0 9px;margin-bottom:7px" onclick="spk('${q.fr}',this)">🔊 Hear question</button>`;
+if(q.type==='mcq')return`<div class="mcqW"><div style="font-size:.84rem;font-weight:700;color:var(--txt);font-family:'Crimson Pro',serif;line-height:1.55;margin-bottom:2px">${q.fr}</div><div style="font-size:.71rem;color:var(--mut);font-style:italic;margin-bottom:7px">${q.en}</div>${aud}${q.opts.map((o,j)=>`<div class="mcqO" id="dqo${i}_${j}" onclick="selDQ(${i},${j},${q.ans})"><div style="width:20px;height:20px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:.59rem;font-weight:800;flex-shrink:0;color:var(--mut)">${String.fromCharCode(65+j)}</div>${o}</div>`).join('')}<div class="mcqFb" id="dqf${i}"></div></div>`;
+if(q.type==='tf')return`<div class="mcqW"><div style="font-size:.84rem;font-weight:700;color:var(--txt);font-family:'Crimson Pro',serif;line-height:1.55;margin-bottom:2px">${q.fr}</div><div style="font-size:.71rem;color:var(--mut);font-style:italic;margin-bottom:7px">${q.en}</div>${aud}<div class="mcqO" id="dqt${i}" onclick="selDQTF(${i},true)">✅ Vrai / True</div><div class="mcqO" id="dqff${i}" onclick="selDQTF(${i},false)">❌ Faux / False</div><div class="mcqFb" id="dqtf${i}"></div></div>`;
+if(q.type==='write')return`<div class="mcqW"><div style="font-size:.84rem;font-weight:700;color:var(--txt);font-family:'Crimson Pro',serif;line-height:1.55;margin-bottom:2px">${q.fr}</div><div style="font-size:.71rem;color:var(--mut);font-style:italic;margin-bottom:5px">${q.en}</div>${aud}<div style="font-size:.7rem;color:var(--g2);font-style:italic;margin-bottom:6px;background:var(--gnb);padding:4px 8px;border-radius:5px">${q.sc}</div><textarea class="txInp" id="dww${i}" rows="2" placeholder="Écrivez ici..."></textarea><div id="dwf${i}" style="display:none;margin-top:5px;font-size:.76rem;font-weight:600"></div></div>`;
+return '';}).join('');}
+function selDQ(qi,oi,ans){if(dlgDone['m'+qi]!==undefined)return;dlgDone['m'+qi]=oi;const ok=oi===ans;document.querySelectorAll(`[id^="dqo${qi}_"]`).forEach((el,j)=>{el.classList.add('dis');if(j===ans)el.classList.add('co');else if(j===oi&&!ok)el.classList.add('wo');});const fb=document.getElementById('dqf'+qi);fb.className='mcqFb show';fb.style.cssText=ok?'background:rgba(45,122,79,.12);color:var(--g2)':'background:var(--rdb);color:var(--rd)';fb.innerHTML=DLG_QS[qi].fb;if(ok)confetti();}
+function selDQTF(qi,ans){if(dlgDone['t'+qi]!==undefined)return;dlgDone['t'+qi]=ans;const ok=ans===DLG_QS[qi].cor;[document.getElementById('dqt'+qi),document.getElementById('dqff'+qi)].forEach(el=>el&&el.classList.add('dis'));(DLG_QS[qi].cor?document.getElementById('dqt'+qi):document.getElementById('dqff'+qi))?.classList.add('co');if(!ok)(ans?document.getElementById('dqt'+qi):document.getElementById('dqff'+qi))?.classList.add('wo');const fb=document.getElementById('dqtf'+qi);if(fb){fb.className='mcqFb show';fb.style.cssText=ok?'background:rgba(45,122,79,.12);color:var(--g2)':'background:var(--rdb);color:var(--rd)';fb.innerHTML=DLG_QS[qi].fb;}if(ok)confetti();}
+function checkDlgQs(){let tot=0;DLG_QS.forEach((q,i)=>{if(q.type==='mcq'&&dlgDone['m'+i]===q.ans)tot++;if(q.type==='tf'&&dlgDone['t'+i]===q.cor)tot++;if(q.type==='write'){const v=(document.getElementById('dww'+i)?.value||'').toLowerCase();const ok=v.includes(q.ans);const fb=document.getElementById('dwf'+i);if(fb){fb.style.display='block';fb.style.color=ok?'var(--g2)':'var(--rd)';fb.textContent=ok?'✅ Key word found!':'💡 Include: "'+q.ans+'"';}if(ok)tot++;}});dlgSc=Math.round((tot/DLG_QS.length)*100);document.getElementById('dlgScoreN').textContent=tot+'/'+DLG_QS.length;document.getElementById('dlgScore').classList.add('show');if(dlgSc<65){document.getElementById('gate3').classList.add('show');showCoach('💡 Re-read the dialogue carefully. Focus on what each character says!',5000);}else{showCoach('💬 Dialogue comprehension: '+dlgSc+'%! Great listening skills!',4000);if(dlgSc>=80)confetti();}}
+function resetDlgQs(){dlgDone={};renderDlgQs();document.getElementById('dlgScore').classList.remove('show');document.getElementById('gate3').classList.remove('show');}
+
+// SIM
+function renderSim(){simIdx=0;updateSimQ();}
+function updateSimQ(){const q=SIM_QS[simIdx];document.getElementById('simQNum').textContent='Question '+(simIdx+1)+' / '+SIM_QS.length;document.getElementById('simPct').textContent=Math.round((simIdx/SIM_QS.length)*100)+'%';document.getElementById('simQTxt').textContent=q.q;document.getElementById('simHint').textContent='💡 Hint: '+q.hint;document.getElementById('simHint').style.display='none';document.getElementById('simModel').textContent='✨ Model: '+q.model;document.getElementById('simModel').style.display='none';document.getElementById('simAns').value='';document.getElementById('simFb').style.display='none';document.getElementById('simCoach').classList.remove('show');}
+function spkSimQ(){spk(SIM_QS[simIdx].q,document.getElementById('simAudBtn'));}
+async function submitSimAnswer(){const ans=document.getElementById('simAns').value.trim()||document.getElementById('sttLive')?.textContent.trim();if(!ans||ans==='—'){showCoach('💬 Speak or type your answer first!',3000);return;}simAnswers[simIdx]=ans;const fb=document.getElementById('simFb');fb.style.cssText='display:block;background:rgba(45,122,79,.1);color:var(--g2)';fb.textContent='✅ Answer saved! Getting feedback...';const c=document.getElementById('simCoach');const ct=document.getElementById('simCoachTxt');c.classList.add('show');ct.innerHTML='<div class="cfbLoad">👩🏾‍🏫 Coach Linda is reviewing your French...</div>';try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:AM,max_tokens:260,messages:[{role:'user',content:`You are Coach Linda, warm French coach for A0-A1 beginners. Restaurant context. Question: "${SIM_QS[simIdx].q}". Student answered: "${ans}". Give warm Socratic feedback (3-4 sentences). Guide errors gently. Praise specifically. Model: "${SIM_QS[simIdx].model}". Keep language natural. In English.`}]})});const d=await r.json();ct.innerHTML='<p>'+(d.content?.find(c=>c.type==='text')?.text||'Good effort!')+'</p>';}catch(e){ct.innerHTML='<p>Model answer: '+SIM_QS[simIdx].model+'</p>';}}
+function simNext(){if(simIdx<SIM_QS.length-1){simIdx++;updateSimQ();}else showCoach('🎉 All 10 simulator questions done!',5000);}
+function simPrev(){if(simIdx>0){simIdx--;updateSimQ();}}
+
+// GRAMMAR
+function renderConjTables(){document.getElementById('conjTables').innerHTML=CONJ_VERBS.map(v=>`<div style="background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:14px;margin-bottom:13px;box-shadow:var(--sh2)"><div style="font-size:.9rem;font-weight:700;color:var(--pu);font-family:'Cormorant Garamond',serif;margin-bottom:4px">${v.inf} — <em style="color:var(--mut);font-size:.82rem">${v.en}</em></div>${v.note?`<div style="font-size:.72rem;color:var(--gl);background:var(--glb);padding:5px 9px;border-radius:6px;margin-bottom:8px">${v.note}</div>`:''}<table class="conjTable"><tr><th>Pronom</th><th>Forme</th></tr>${PRNS.map((p,i)=>`<tr><td>${p}</td><td><strong style="color:var(--g2)">${v.forms[i]}</strong></td></tr>`).join('')}</table><div class="audRow"><button class="bGn_" style="min-height:32px;font-size:.72rem" onclick="spk('${PRNS.map((p,i)=>p+' '+v.forms[i]).join('. ')}',this)">🔊 Hear all forms</button><button class="bRec" style="min-height:32px;font-size:.72rem" id="cj${v.inf}r" onclick="dRec('cj${v.inf}r','cj${v.inf}p')">🎤 Repeat</button><button class="bPb" style="min-height:32px;font-size:.72rem" id="cj${v.inf}p" onclick="pBlob('cj${v.inf}p')">▶️</button></div></div>`).join('');}
+
+function renderErEx1(){document.getElementById('erEx1').innerHTML=ER_EX1.map((e,i)=>`<div style="background:var(--bg3);border-radius:var(--rsm);padding:11px;margin-bottom:8px;border:1.5px solid var(--bdr2)"><div style="font-size:.59rem;font-weight:800;color:var(--pu);text-transform:uppercase;margin-bottom:4px">Verb: <em>${e.v}</em></div><div style="font-size:.87rem;color:var(--txt);font-family:'Crimson Pro',serif;line-height:2">${e.s.replace('___','<input class="flInp" id="eex1_'+i+'" placeholder="..." autocomplete="off" style="min-width:110px">')}</div></div>`).join('');}
+function checkErEx1(){let ok=0;ER_EX1.forEach((e,i)=>{const inp=document.getElementById('eex1_'+i);const v=(inp.value||'').trim().toLowerCase();const g=v===e.ans;inp.classList.toggle('ok',g);inp.classList.toggle('bad',!g);if(g)ok++;});const pct=Math.round((ok/ER_EX1.length)*100);const fb=document.getElementById('erEx1Fb');fb.style.display='block';fb.style.cssText=pct>=60?'background:rgba(45,122,79,.1);color:var(--g2)':'background:var(--rdb);color:var(--rd)';fb.innerHTML=ok+'/'+ER_EX1.length+' correct. '+(pct===100?'Perfect! You have mastered the -ER pattern!':'Check: -e,-es,-e,-ons,-ez,-ent. Answers: '+ER_EX1.map(e=>'<em>'+e.ans+'</em>').join(', '));if(pct===100)confetti();}
+function resetErEx1(){ER_EX1.forEach((_,i)=>{const inp=document.getElementById('eex1_'+i);if(inp){inp.value='';inp.className='flInp';}});document.getElementById('erEx1Fb').style.display='none';}
+
+function renderErEx2(){const prns=PRNS;const forms=['goûte','goûtes','goûte','goûtons','goûtez','goûtent'];document.getElementById('erEx2').innerHTML=`<div style="background:var(--bg2);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:14px;margin-bottom:11px"><div style="font-size:.88rem;font-weight:700;color:var(--pu);margin-bottom:9px">goûter (to taste) — conjugate it!</div><table class="conjTable" style="margin:0"><tr><th>Pronom</th><th>Your answer</th></tr>${prns.map((p,i)=>`<tr><td>${p}</td><td><input class="flInp" id="gex2_${i}" placeholder="..." autocomplete="off" style="min-width:120px"></td></tr>`).join('')}</table></div>`;}
+function checkErEx2(){const forms=['goûte','goûtes','goûte','goûtons','goûtez','goûtent'];let ok=0;PRNS.forEach((_,i)=>{const inp=document.getElementById('gex2_'+i);const v=(inp?.value||'').trim().toLowerCase();const g=v===forms[i];if(inp){inp.classList.toggle('ok',g);inp.classList.toggle('bad',!g);}if(g)ok++;});const pct=Math.round((ok/6)*100);const fb=document.getElementById('erEx2Fb');fb.style.display='block';fb.style.cssText=pct>=80?'background:rgba(45,122,79,.1);color:var(--g2)':'background:var(--rdb);color:var(--rd)';fb.textContent=ok+'/6 correct ('+pct+'%). '+( pct===100?'🎉 You conjugated a brand new verb perfectly using just the pattern!':'Correct forms: '+forms.join(', '));if(pct===100)confetti();}
+function resetErEx2(){PRNS.forEach((_,i)=>{const inp=document.getElementById('gex2_'+i);if(inp){inp.value='';inp.className='flInp';}});document.getElementById('erEx2Fb').style.display='none';}
+
+function renderErEx3(){document.getElementById('erEx3').innerHTML=[1,2,3].map(i=>`<div style="margin-bottom:9px"><div style="font-size:.59rem;font-weight:800;color:var(--pu);text-transform:uppercase;margin-bottom:4px">Sentence ${i}</div><textarea class="txInp" id="erex3_${i}" rows="2" placeholder="Write a French sentence using an -ER verb and food vocabulary..."></textarea></div>`).join('');}
+async function checkErEx3(){const txts=[1,2,3].map(i=>document.getElementById('erex3_'+i)?.value||'').filter(t=>t.trim().length>5);if(txts.length<2){showCoach('💡 Write at least 2 sentences before getting feedback!',4000);return;}const c=document.getElementById('erCoach');const ct=document.getElementById('erCoachTxt');c.classList.add('show');ct.innerHTML='<div class="cfbLoad">👩🏾‍🏫 Checking your -ER verb sentences...</div>';try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:AM,max_tokens:320,messages:[{role:'user',content:`Coach Linda reviewing A0-A1 French student -ER verb sentences: "${txts.join(' | ')}". Check: (1) correct -ER ending used (2) food vocabulary from menu/restaurant context (3) accent marks correct. Give specific Socratic feedback per sentence. Correct errors gently showing the right form. Praise what's good. Max 5 sentences. In English. Keep language natural.`}]})});const d=await r.json();ct.innerHTML='<p>'+(d.content?.find(c=>c.type==='text')?.text||'Good sentences!')+'</p>';}catch(e){ct.innerHTML='<p>Check your -ER endings: je -e, tu -es, il/elle -e, nous -ons, vous -ez, ils/elles -ent. Make sure you used food vocabulary!</p>';}}
+
+// DICTATION — TYPE NOT CLICK
+function renderDictation(){DICT_DATA.forEach((lv,li)=>{const el=document.getElementById('dict'+(li+1));if(!el)return;el.innerHTML=lv.items.map((item,i)=>{const hints=lv.comp?`<div style="margin-bottom:8px"><div style="font-size:.68rem;color:var(--g2);font-weight:700;margin-bottom:4px">Options (TYPE one of these — do not click):</div><div class="dictHints">${item.hint.map(h=>`<span class="dictHint">${h}</span>`).join('')}</div></div>`:'';return`<div class="dictItem"><div class="dictLvl">${lv.lv}</div><div class="audRow" style="margin-bottom:8px"><button class="bGn_" style="min-height:34px;font-size:.74rem" onclick="spk('${item.tx.replace(/'/g,"\\'")}',this)">🔊 Listen</button><button class="bOut" style="min-height:34px;font-size:.74rem" onclick="spk('${item.tx.replace(/'/g,"\\'")}',this,.6)">🐢 Slow</button></div>${hints}<input class="dictInp" type="text" id="di${li}_${i}" placeholder="${lv.comp?'Type the meaning or translation...':'Type what you hear — with accents!'}" autocorrect="off" autocomplete="off" spellcheck="false"><div class="dictFb" id="df${li}_${i}"></div><div class="dictReveal" id="dr${li}_${i}">${item.tx}<br><span style="font-size:.73rem;color:var(--mut)">${item.h}</span></div><div class="audRow" style="gap:5px;margin-top:6px"><button class="bGn_" style="min-height:32px;font-size:.72rem" onclick="checkDict(${li},${i},${lv.comp?'true':'false'})">✅ Check</button><button class="bOut" style="min-height:32px;font-size:.72rem" onclick="document.getElementById('dr${li}_${i}').classList.toggle('show')">👁 Reveal</button><button class="redoB" style="min-height:32px" onclick="document.getElementById('di${li}_${i}').value='';document.getElementById('df${li}_${i}').classList.remove('show');document.getElementById('di${li}_${i}').className='dictInp'">🔄</button></div></div>`}).join('');});}
+function checkDict(li,i,comp){const inp=document.getElementById('di'+li+'_'+i);const v=inp.value.trim().toLowerCase();const item=DICT_DATA[li].items[i];const fb=document.getElementById('df'+li+'_'+i);if(comp){const ok=item.hint.some(h=>v.includes(h.toLowerCase().split(' ')[0])||v.length>4);inp.className='dictInp '+(ok?'ok':'bad');fb.className='dictFb show';fb.style.cssText=ok?'background:rgba(45,122,79,.1);color:var(--g2)':'background:var(--rdb);color:var(--rd)';fb.textContent=ok?'✅ Good answer! '+item.h:'💡 Think about what the phrase means. '+item.h;if(ok)confetti();}else{const ratio=mRatio(v,item.tx.toLowerCase());const ok=ratio>=0.82;inp.className='dictInp '+(ok?'ok':'bad');fb.className='dictFb show';fb.style.cssText=ok?'background:rgba(45,122,79,.1);color:var(--g2)':'background:var(--rdb);color:var(--rd)';const diffs=findAccs(v,item.tx.toLowerCase());fb.innerHTML=ok?'✅ '+Math.round(ratio*100)+'% accuracy!':'❌ '+Math.round(ratio*100)+'% — Correct: <strong>'+item.tx+'</strong>'+(diffs?' · Missing accents: '+diffs:'');if(ok)confetti();}}
+function mRatio(a,b){const la=a.replace(/[^a-zàâéèêëîïôùûüÿæœ']/gi,'');const lb=b.replace(/[^a-zàâéèêëîïôùûüÿæœ']/gi,'');let m=0;for(let i=0;i<Math.min(la.length,lb.length);i++)if(la[i]===lb[i])m++;return m/Math.max(lb.length,1);}
+function findAccs(v,ans){return['é','è','ê','à','â','ù','û','ô','î','ï','ç'].filter(a=>ans.includes(a)&&!v.includes(a)).join(' ')||'';}
+
+// COPY TIMER
+function startCopyTimer(){if(copyStarted)return;copyStarted=true;document.getElementById('copyTA').disabled=false;document.getElementById('copyTA').focus();document.getElementById('tcStartBtn').style.display='none';copyTmr=setInterval(()=>{copySecs--;const m=Math.floor(copySecs/60),s=copySecs%60;const td=document.getElementById('tdDisp');td.textContent=m+':'+(s<10?'0':'')+s;if(copySecs<=30)td.classList.add('urgent');if(copySecs<=0){clearInterval(copyTmr);document.getElementById('copyTA').disabled=true;['checkCopyBtn','readCopyBtn','copRec'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='flex';});document.getElementById('copPb').style.display='flex';showCoach("⏱️ Time's up! Click ✅ to check your copy.",5000);}},1000);}
+function updateCopyWC(){const t=document.getElementById('copyTA').value.trim();document.getElementById('copyWC').textContent=(t?t.split(/\s+/).filter(w=>w.length>0).length:0)+' words';}
+function checkCopyTask(){const para=document.getElementById('copyPara').textContent;const val=document.getElementById('copyTA').value;const ratio=mRatio(val,para)*100;const accs=['é','è','à','ê','û'];const miss=accs.filter(a=>para.includes(a)&&!val.includes(a));const fb=document.getElementById('copyFb');fb.style.display='block';fb.style.cssText=ratio>=88?'background:rgba(45,122,79,.1);color:var(--g2)':'background:var(--rdb);color:var(--rd)';let txt=`Accuracy: ${Math.round(ratio)}%. `;if(miss.length)txt+=`Missing accents: <strong>${miss.join(', ')}</strong>. `;txt+=ratio>=88?'✅ Excellent — your French writing muscle memory is building!':'Try again — focus on the accented letters.';fb.innerHTML=txt;if(ratio>=88)confetti();}
+
+// FREE WRITING
+function updateFreeWC(){const t=document.getElementById('freeTA').value.trim();document.getElementById('freeWC').textContent=(t?t.split(/\s+/).filter(w=>w.length>0).length:0)+' words';}
+function renderStarters(){document.getElementById('starterChips').innerHTML=FREE_STARTERS.map(s=>`<div class="starterC" onclick="insertStarter('${s.replace(/'/g,"\\'")}')">+ ${s}</div>`).join('');}
+function insertStarter(s){const ta=document.getElementById('freeTA');ta.value+=(ta.value&&!ta.value.endsWith('\n')?'\n':'')+s+' ';ta.focus();updateFreeWC();}
+async function checkFreeWriting(){const txt=document.getElementById('freeTA').value.trim();const wc=txt.split(/\s+/).filter(w=>w.length>0).length;if(wc<15){showCoach('💡 Write at least 7 sentences (about 50+ words) before asking for feedback!',4000);return;}const c=document.getElementById('freeCoach');const ct=document.getElementById('freeCoachTxt');c.classList.add('show');ct.innerHTML='<div class="cfbLoad">👩🏾‍🏫 Coach Linda is reading your food writing...</div>';document.getElementById('freeSSW').textContent=txt;document.getElementById('freeSS').style.display='block';try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:AM,max_tokens:380,messages:[{role:'user',content:`Coach Linda reviewing A0-A1 French student writing about food preferences (${wc} words): "${txt}". Check: (1) food vocabulary used correctly (2) -ER verb conjugations correct (3) negation patterns (ne...pas) (4) accent marks on key words (é,è,à,ê). Give Socratic feedback: praise specifically, guide 2-3 specific errors with gentle corrections showing the right form, suggest one enrichment. Keep language natural. Max 5-6 sentences. English.`}]})});const d=await r.json();ct.innerHTML='<p>'+(d.content?.find(c=>c.type==='text')?.text||'Great writing!')+'</p>';confetti();}catch(e){ct.innerHTML='<p>Great effort! Key grammar to check: -ER verb endings (je mange, tu manges), negation (je ne mange pas), and accent marks on: préfère, végétarien, allergique, légumes.</p>';}}
+
+// OPEN QS
+function renderOpenQs(){document.getElementById('openQs').innerHTML=OPEN_QS.map((q,i)=>`<div style="background:var(--bg3);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:13px;margin-bottom:11px"><div style="font-size:.85rem;font-weight:700;color:var(--txt);margin-bottom:3px;font-family:'Crimson Pro',serif;line-height:1.55">${q.q}</div><div style="font-size:.71rem;color:var(--mut);font-style:italic;margin-bottom:7px">${q.en}</div><textarea class="txInp" id="oq${i}" rows="3" placeholder="${q.ph}"></textarea></div>`).join('');}
+
+// FINAL QUIZ
+function renderFinalQuiz(){document.getElementById('finalQuiz').innerHTML=FINAL_QS.map((q,i)=>`<div class="mcqW"><div style="font-size:.59rem;font-weight:800;color:var(--g2);text-transform:uppercase;margin-bottom:6px">Q${i+1}</div><div class="mcqQ">${q.q}</div>${q.opts.map((o,j)=>`<div class="mcqO" id="fqo${i}_${j}" onclick="selFQ(${i},${j},${q.ans})"><div style="width:20px;height:20px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:.59rem;font-weight:800;flex-shrink:0;color:var(--mut)">${String.fromCharCode(65+j)}</div>${o}</div>`).join('')}<div class="mcqFb" id="fqf${i}"></div></div>`).join('');}
+function selFQ(qi,oi,ans){if(quizDone[qi]!==undefined)return;quizDone[qi]=oi;const ok=oi===ans;document.querySelectorAll(`[id^="fqo${qi}_"]`).forEach((el,j)=>{el.classList.add('dis');if(j===ans)el.classList.add('co');else if(j===oi&&!ok)el.classList.add('wo');});const fb=document.getElementById('fqf'+qi);if(fb){fb.className='mcqFb show';fb.style.cssText=ok?'background:rgba(45,122,79,.12);color:var(--g2)':'background:var(--rdb);color:var(--rd)';fb.textContent=ok?'✅ Correct!':'💡 Review vocabulary and grammar sections.';}if(ok)confetti();}
+function resetQuiz(){quizDone={};renderFinalQuiz();document.getElementById('quizSc').classList.remove('show');document.getElementById('gate7').classList.remove('show');}
+
+// REFLECTION
+function renderRefl(){document.getElementById('reflQs').innerHTML=[{id:'r1',q:'What new food vocabulary surprised you most today?',ph:'I was surprised that / I didn\'t know that...'},{id:'r2',q:'Write one sentence in French using an -ER verb and food vocabulary.',ph:'Ex: Je commande... / Je préfère... / Je ne mange pas de...'},{id:'r3',q:'How does today\'s lesson help your TEF/TCF Canada goal?',ph:'This will help me because... / In the exam, I can now...'}].map(q=>`<div style="background:var(--bg3);border:1.5px solid var(--bdr2);border-radius:var(--r);padding:12px;margin-bottom:10px"><div style="font-size:.82rem;font-weight:700;color:var(--txt);margin-bottom:6px;line-height:1.5">${q.q} <span style="font-size:.69rem;color:var(--mut);font-weight:400">(optional)</span></div><textarea class="txInp" id="${q.id}" rows="2" placeholder="${q.ph}"></textarea></div>`).join('');}
+
+// COMPLETE
+function completeLesson(){const tot=FINAL_QS.filter((q,i)=>quizDone[i]===q.ans).length;const qs=Math.round((tot/FINAL_QS.length)*100);document.getElementById('quizScN').textContent=tot+'/'+FINAL_QS.length;document.getElementById('quizScLbl').textContent=qs>=90?'🔥 Excellent! TEF-ready!':qs>=70?'👏 Très bien!':'Review and retry.';document.getElementById('quizSc').classList.add('show');if(qs<70){document.getElementById('gate7').classList.add('show');return;}const fw=(document.getElementById('copyTA')?.value||'').split(/\s+/).filter(w=>w.length>0).length;const fw2=(document.getElementById('freeTA')?.value||'').split(/\s+/).filter(w=>w.length>0).length;document.getElementById('stWords').textContent=fw+fw2;document.getElementById('stQuiz').textContent=qs+'%';document.getElementById('stSpk').textContent=spkN;document.getElementById('stComp').textContent=dlgSc+'%';document.getElementById('stMs').textContent=mS||'?';document.getElementById('stMe').textContent=mE||'?';document.querySelectorAll('.sec').forEach(s=>s.classList.remove('show'));document.getElementById('compSc').style.display='block';window.scrollTo({top:0,behavior:'smooth'});confetti();setTimeout(confetti,800);showCoach('🍽️ Jour 11 terminé! Bon appétit — and bon travail! See you for Day 12!',12000);saveAT(fw+fw2,qs);}
+async function saveAT(wc,qs){const now=new Date().toISOString();try{await postAT(AT_L,{studentName:sN,studentEmail:sE,lessonNumber:11,lessonTopic:"Au Restaurant - ER verbs - TEF/TCF Canada",submissionText:(document.getElementById('r2')?.value||document.getElementById('freeTA')?.value||'').substring(0,600),wordsWritten:wc,writingScore:qs,vocabularyScore:Math.round((Object.values(vqDone).filter((v,i)=>v===[2,1,3,2,2,2][i]).length/6)*100)||50,grammarScore:qs,submittedAt:now});await postAT(AT_S,{studentName:sN,studentEmail:sE,speechTranscript:'Jour11 Restaurant Sim: '+simAnswers.filter(a=>a).slice(0,3).join(' | ').substring(0,450),wordsSpoken:spkN*8,uniqueVocabularyCount:spkN*5,grammarComplexityLevel:'A1',grammarAccuracyScore:qs,fluencyRating:Math.min(10,spkN),confidenceRating:Math.min(10,spkN+2),submittedAt:now});await postAT(AT_R,{studentName:sN,studentEmail:sE,whatFeltHardToday:document.getElementById('r1')?.value||'—',biggestWin:'Quiz:'+qs+'% Dialogue:'+dlgSc+'%',whatSurprisedYouToday:document.getElementById('r2')?.value||'—',motivationLevel:mE==='🔥'?10:mE==='😄'?8:mE==='🙂'?6:mE==='😐'?4:3,submittedAt:now});showToast('✅ Progress saved!');document.getElementById('saveCon').style.display='block';}catch(e){showToast('⚠️ Save failed — stored locally.');localStorage.setItem('ffl_d11_'+sE,JSON.stringify({sN,sE,qs,ts:now}));}}
+async function postAT(t,f){const r=await fetch('https://api.airtable.com/v0/'+AT_BASE+'/'+encodeURIComponent(t),{method:'POST',headers:{'Authorization':'Bearer '+AT_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({fields:f})});if(!r.ok)throw new Error();return r.json();}
+
+// COACH
+function showCoach(msg,dur){document.getElementById('cbTxt').textContent=msg;document.getElementById('cb').classList.add('show');if(cTmr)clearTimeout(cTmr);if(dur>0)cTmr=setTimeout(()=>document.getElementById('cb').classList.remove('show'),dur);}
+function toggleCoach(){const msgs=["70% of French verbs are -ER verbs! Master the pattern: -e,-es,-e,-ons,-ez,-ent.","'Je suis allergique à...' is one of the most useful real-life French phrases. Know it cold!","TEF/TCF Canada tip: read the whole menu before answering questions — context is key!","'Service compris' = tip included. 'Pourboire' = tip. Very common in French reading tasks!","At the restaurant: always say 's'il vous plaît' after every request. It's essential in French culture!","The -ER verb 'manger' (to eat) has a spelling change: nous mang-e-ons — the extra e keeps the soft G!","'À consommer avant le...' is a use-by date — you'll see this on packaging in TEF/TCF Canada reading tasks.","Write your food preferences in French every day — it builds vocabulary fast!"];document.getElementById('cb').classList.contains('show')?document.getElementById('cb').classList.remove('show'):showCoach(msgs[Math.floor(Math.random()*msgs.length)],7500);}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',4000);}
+
+// CONFETTI
+function confetti(){const box=document.getElementById('cfB');box.style.display='block';box.innerHTML='';['#2D7A4F','#B8891C','#5B2C8A','#B33A2A','#1A5276','#4DAA72','#D4AF37'].forEach(col=>{for(let i=0;i<7;i++){const cf=document.createElement('div');cf.className='cf';cf.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*15}%;background:${col};animation-delay:${Math.random()*.8}s;animation-duration:${1.5+Math.random()}s`;box.appendChild(cf);}});setTimeout(()=>{box.style.display='none';box.innerHTML='';},2800);}
+
+// DICT
+function openDict(){document.getElementById('dictP').classList.add('open');setTimeout(()=>document.getElementById('dpW').focus(),280);}
+function closeDict(){document.getElementById('dictP').classList.remove('open');}
+function dpLookup(){const w=document.getElementById('dpW').value.trim();if(!w)return;const enc=encodeURIComponent(w);document.getElementById('dpLks').innerHTML=`<div class="dpLk" onclick="window.open('https://context.reverso.net/translation/french-english/${enc}','rv','width=960,height=640,scrollbars=yes')">🔍 Reverso</div><div class="dpLk" onclick="window.open('https://www.wordreference.com/fren/${enc}','wr','width=900,height=620,scrollbars=yes')">📖 WordRef</div><div class="dpLk" onclick="window.open('https://fr.wiktionary.org/wiki/${enc}','wk','width=860,height=600,scrollbars=yes')">📚 Wiktionnaire</div>`;spk(w,null);}
+
+// BUILD ALL
+function buildUI(){buildDots();buildPS();renderMenuQs();renderSeafood();renderVeg();renderCook();renderDiet();renderVocabQuiz();renderDialogue();renderDlgQs();renderSim();renderConjTables();renderErEx1();renderErEx2();renderErEx3();renderDictation();renderStarters();renderFinalQuiz();renderOpenQs();renderRefl();updProg();}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('dpW')?.addEventListener('keydown',e=>{if(e.key==='Enter')dpLookup();});});
+</script></body></html>
